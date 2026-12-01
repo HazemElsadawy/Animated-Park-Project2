@@ -7,17 +7,15 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace Animated_Park_Project.Core
 {
-    /// <summary>
-    /// النافذة ومحرك العرض. لإضافة عنصر جديد استدعِ AddShape داخل OnLoad.
-    /// </summary>
+    /// <summary>نافذة العرض الرئيسية للمشروع.</summary>
     public sealed class ParkWindow : GameWindow
     {
         // أبعاد العالم المنطقي: كل إحداثيات الأشكال تُكتب بهذه الوحدات
         public const float WorldWidth = 800f;
         public const float WorldHeight = 600f;
 
-        private readonly List<(Mesh Mesh, Matrix4 Model)> _objects = new();
         private ShaderProgram? _shader;
+        private FerrisWheel? _ferrisWheel;
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
             : base(gameSettings, nativeSettings)
@@ -28,7 +26,7 @@ namespace Animated_Park_Project.Core
         {
             base.OnLoad();
 
-            GL.ClearColor(0.10f, 0.12f, 0.16f, 1.0f);
+            GL.ClearColor(0.98f, 0.98f, 0.97f, 1.0f);
 
             string shaderDir = Path.Combine(AppContext.BaseDirectory, "Shaders");
             _shader = new ShaderProgram(
@@ -39,15 +37,9 @@ namespace Animated_Park_Project.Core
                 Matrix4.CreateOrthographicOffCenter(0f, WorldWidth, 0f, WorldHeight, -1f, 1f));
             _shader.SetMatrix4("uView", Matrix4.Identity);
 
-            foreach (ShapeData shape in ColorTestScene.Create())
-                AddShape(shape);
+            _ferrisWheel = new FerrisWheel();
 
             UpdateViewport();
-        }
-
-        private void AddShape(ShapeData shape, Matrix4? model = null)
-        {
-            _objects.Add((new Mesh(shape), model ?? Matrix4.Identity));
         }
 
         protected override void OnUpdateFrame(FrameEventArgs args)
@@ -56,6 +48,8 @@ namespace Animated_Park_Project.Core
 
             if (KeyboardState.IsKeyDown(Keys.Escape))
                 Close();
+
+            _ferrisWheel?.Update((float)args.Time);
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -67,12 +61,7 @@ namespace Animated_Park_Project.Core
             ShaderProgram shader = _shader!;
             shader.Use();
 
-            // الترتيب مهم: ما يُرسم لاحقاً يظهر فوق ما قبله
-            foreach (var (mesh, model) in _objects)
-            {
-                shader.SetMatrix4("uModel", model);
-                mesh.Draw();
-            }
+            _ferrisWheel?.Draw(shader);
 
             SwapBuffers();
         }
@@ -95,9 +84,7 @@ namespace Animated_Park_Project.Core
         // OnUnload يُستدعى وسياق OpenGL ما زال فعالاً، لذلك نحرر الموارد هنا
         protected override void OnUnload()
         {
-            foreach (var (mesh, _) in _objects)
-                mesh.Dispose();
-            _objects.Clear();
+            _ferrisWheel?.Dispose();
 
             _shader?.Dispose();
 
