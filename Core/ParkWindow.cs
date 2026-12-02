@@ -16,6 +16,8 @@ namespace Animated_Park_Project.Core
 
         private ShaderProgram? _shader;
         private FerrisWheel? _ferrisWheel;
+        private Carousel? _carousel;
+        private ParkEnvironment? _environment;
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
             : base(gameSettings, nativeSettings)
@@ -38,6 +40,8 @@ namespace Animated_Park_Project.Core
             _shader.SetMatrix4("uView", Matrix4.Identity);
 
             _ferrisWheel = new FerrisWheel();
+            _carousel = new Carousel();
+            _environment = new ParkEnvironment();
 
             UpdateViewport();
         }
@@ -50,6 +54,8 @@ namespace Animated_Park_Project.Core
                 Close();
 
             _ferrisWheel?.Update((float)args.Time);
+            _carousel?.Update((float)args.Time);
+            _environment?.Update((float)args.Time);
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -61,7 +67,9 @@ namespace Animated_Park_Project.Core
             ShaderProgram shader = _shader!;
             shader.Use();
 
+            _environment?.Draw(shader);
             _ferrisWheel?.Draw(shader);
+            _carousel?.Draw(shader);
 
             SwapBuffers();
         }
@@ -85,6 +93,8 @@ namespace Animated_Park_Project.Core
         protected override void OnUnload()
         {
             _ferrisWheel?.Dispose();
+            _carousel?.Dispose();
+            _environment?.Dispose();
 
             _shader?.Dispose();
 

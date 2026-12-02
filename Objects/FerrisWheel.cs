@@ -6,9 +6,10 @@ namespace Animated_Park_Project.Objects
     /// <summary>Assembles and animates the Ferris wheel base and rim.</summary>
     public sealed class FerrisWheel : IDisposable
     {
-        internal const float CenterX = 400f;
-        internal const float CenterY = 393f;
-        internal const float WheelRadius = 165f;
+        // Keep the wheel on the left so it sits beside the carousel without crowding it.
+        internal const float CenterX = 300f;
+        internal const float CenterY = 340f;
+        internal const float WheelRadius = 225f;
 
         private readonly FerrisWheel_Base _base;
         private readonly FerrisWheel_Rim _rim;

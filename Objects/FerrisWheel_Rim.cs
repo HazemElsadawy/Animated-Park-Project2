@@ -9,14 +9,14 @@ namespace Animated_Park_Project.Objects
     {
         private const int SpokeCount = 8;
         private const int CabinCount = 8;
-        private const float WheelSpeed = 0.38f;
+        private const float WheelSpeed = 0.32f;
 
-        private static readonly Color4 FrameColor = new(0.35f, 0.035f, 0.045f, 1f);
-        private static readonly Color4 CabinRed = new(0.86f, 0.12f, 0.10f, 1f);
-        private static readonly Color4 GlassBlue = new(0.34f, 0.73f, 0.84f, 1f);
-        private static readonly Color4 GlassShine = new(0.78f, 0.94f, 0.96f, 1f);
-        private static readonly Color4 LightGold = new(1f, 0.77f, 0.16f, 1f);
-        private static readonly Color4 LightCore = new(1f, 0.96f, 0.56f, 1f);
+        private static readonly Color4 FrameColor = new(0.42f, 0.055f, 0.085f, 1f);
+        private static readonly Color4 CabinRed = new(0.70f, 0.10f, 0.14f, 1f);
+        private static readonly Color4 GlassBlue = new(0.42f, 0.76f, 0.82f, 1f);
+        private static readonly Color4 GlassShine = new(0.82f, 0.95f, 0.91f, 1f);
+        private static readonly Color4 LightGold = new(0.95f, 0.78f, 0.20f, 1f);
+        private static readonly Color4 LightCore = new(1f, 0.93f, 0.56f, 1f);
 
         private readonly Mesh _ring;
         private readonly Mesh _spokes;
@@ -74,14 +74,14 @@ namespace Animated_Park_Project.Objects
         private static ShapeData CreateSpokes()
         {
             var geometry = new FerrisWheelGeometry();
-            const float innerRadius = 38f;
-            float outerRadius = FerrisWheel.WheelRadius - 10f;
+            const float innerRadius = 44f;
+            float outerRadius = FerrisWheel.WheelRadius - 11f;
 
             for (int i = 0; i < SpokeCount; i++)
             {
                 float angle = i * MathHelper.TwoPi / SpokeCount;
                 Vector2 direction = new(MathF.Cos(angle), MathF.Sin(angle));
-                geometry.AddSegment(direction * innerRadius, direction * outerRadius, 7f, FrameColor);
+                geometry.AddSegment(direction * innerRadius, direction * outerRadius, 8f, FrameColor);
             }
 
             return geometry.ToShapeData();
@@ -90,23 +90,23 @@ namespace Animated_Park_Project.Objects
         private static ShapeData CreateCabin()
         {
             var geometry = new FerrisWheelGeometry();
-            geometry.AddRoundedRectangle(Vector2.Zero, 58f, 60f, 11f, FrameColor);
-            geometry.AddRoundedRectangle(Vector2.Zero, 52f, 54f, 8f, CabinRed);
-            geometry.AddRoundedRectangle(new Vector2(0f, 12f), 44f, 30f, 6f, FrameColor);
-            geometry.AddRoundedRectangle(new Vector2(0f, 12f), 40f, 26f, 4f, GlassBlue);
-            geometry.AddSegment(new Vector2(0f, 0f), new Vector2(0f, 26f), 3f, CabinRed);
-            geometry.AddSegment(new Vector2(-17f, 22f), new Vector2(-5f, 8f), 2f, GlassShine);
-            geometry.AddSegment(new Vector2(4f, 22f), new Vector2(16f, 8f), 2f, GlassShine);
+            geometry.AddRoundedRectangle(Vector2.Zero, 66f, 68f, 11f, FrameColor);
+            geometry.AddRoundedRectangle(Vector2.Zero, 59f, 61f, 9f, CabinRed);
+            geometry.AddRoundedRectangle(new Vector2(0f, 13f), 51f, 32f, 7f, FrameColor);
+            geometry.AddRoundedRectangle(new Vector2(0f, 13f), 46f, 27f, 5f, GlassBlue);
+            geometry.AddSegment(new Vector2(0f, 0f), new Vector2(0f, 25f), 3f, CabinRed);
+            geometry.AddSegment(new Vector2(-18f, 23f), new Vector2(-6f, 9f), 2f, GlassShine);
+            geometry.AddSegment(new Vector2(5f, 23f), new Vector2(17f, 9f), 2f, GlassShine);
             return geometry.ToShapeData();
         }
 
         private static ShapeData CreateHub()
         {
             var geometry = new FerrisWheelGeometry();
-            geometry.AddCircle(Vector2.Zero, 40f, FrameColor, 48);
-            geometry.AddCircle(Vector2.Zero, 29f, CabinRed, 48);
-            geometry.AddCircle(Vector2.Zero, 17f, LightGold, 40);
-            geometry.AddCircle(Vector2.Zero, 9f, LightCore, 32);
+            geometry.AddCircle(Vector2.Zero, 48f, FrameColor, 48);
+            geometry.AddCircle(Vector2.Zero, 36f, CabinRed, 48);
+            geometry.AddCircle(Vector2.Zero, 21f, LightGold, 40);
+            geometry.AddCircle(Vector2.Zero, 11f, LightCore, 32);
             return geometry.ToShapeData();
         }
 
