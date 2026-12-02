@@ -16,6 +16,9 @@ namespace Animated_Park_Project.Core
 
         private ShaderProgram? _shader;
         private FerrisWheel? _ferrisWheel;
+        private FestivalLights? _festivalLights;
+        private Fireworks? _fireworks;
+        private bool _isNight = false;
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
             : base(gameSettings, nativeSettings)
@@ -39,6 +42,10 @@ namespace Animated_Park_Project.Core
 
             _ferrisWheel = new FerrisWheel();
 
+            _festivalLights = new FestivalLights();
+
+            _fireworks = new Fireworks();
+
             UpdateViewport();
         }
 
@@ -49,7 +56,42 @@ namespace Animated_Park_Project.Core
             if (KeyboardState.IsKeyDown(Keys.Escape))
                 Close();
 
+            // Pause and Resume
+            if (KeyboardState.IsKeyPressed(Keys.Space))
+                _ferrisWheel?.TogglePause();
+
+            // Increase Speed
+            if (KeyboardState.IsKeyPressed(Keys.Up))
+                _ferrisWheel?.IncreaseSpeed();
+
+            // Decrease Speed
+            if (KeyboardState.IsKeyPressed(Keys.Down))
+                _ferrisWheel?.DecreaseSpeed();
+
+            // Reset Speed
+            if (KeyboardState.IsKeyPressed(Keys.R))
+                _ferrisWheel?.ResetSpeed();
+
+            if (KeyboardState.IsKeyPressed(Keys.D))
+            {
+                _isNight = !_isNight;
+
+                if (_isNight)
+                {
+                    GL.ClearColor(0.04f, 0.06f, 0.16f, 1f);
+                }
+                else
+                {
+                    GL.ClearColor(0.98f, 0.98f, 0.97f, 1f);
+                }
+            }
+
             _ferrisWheel?.Update((float)args.Time);
+
+            _festivalLights?.Update((float)args.Time);
+
+            _fireworks?.Update((float)args.Time);
+
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -62,6 +104,14 @@ namespace Animated_Park_Project.Core
             shader.Use();
 
             _ferrisWheel?.Draw(shader);
+
+            if (_isNight)
+            {
+                _festivalLights?.Draw(shader);
+
+                _fireworks?.Draw(shader);
+            }
+
 
             SwapBuffers();
         }
@@ -87,6 +137,10 @@ namespace Animated_Park_Project.Core
             _ferrisWheel?.Dispose();
 
             _shader?.Dispose();
+
+            _festivalLights?.Dispose();
+
+            _fireworks?.Dispose();
 
             base.OnUnload();
         }

@@ -13,14 +13,39 @@ namespace Animated_Park_Project.Objects
         private readonly FerrisWheel_Base _base;
         private readonly FerrisWheel_Rim _rim;
         private bool _disposed;
+        private bool _isPaused;
 
         public FerrisWheel()
         {
             _base = new FerrisWheel_Base();
             _rim = new FerrisWheel_Rim();
         }
+        public void IncreaseSpeed()
+        {
+            _rim.IncreaseSpeed();
+        }
 
-        public void Update(float deltaTime) => _rim.Update(deltaTime);
+        public void DecreaseSpeed()
+        {
+            _rim.DecreaseSpeed();
+        }
+
+        public void ResetSpeed()
+        {
+            _rim.ResetSpeed();
+        }
+
+        public void Update(float deltaTime)
+        {
+            if (!_isPaused)
+            {
+                _rim.Update(deltaTime);
+            }
+        }
+        public void TogglePause()
+        {
+            _isPaused = !_isPaused;
+        }
 
         public void Draw(ShaderProgram shader)
         {
