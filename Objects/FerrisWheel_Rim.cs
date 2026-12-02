@@ -9,7 +9,8 @@ namespace Animated_Park_Project.Objects
     {
         private const int SpokeCount = 8;
         private const int CabinCount = 8;
-        private const float WheelSpeed = 0.38f;
+        private const float DefaultWheelSpeed = 0.38f;
+        private float _wheelSpeed = DefaultWheelSpeed;
 
         private static readonly Color4 FrameColor = new(0.35f, 0.035f, 0.045f, 1f);
         private static readonly Color4 CabinRed = new(0.86f, 0.12f, 0.10f, 1f);
@@ -35,7 +36,21 @@ namespace Animated_Park_Project.Objects
 
         public void Update(float deltaTime)
         {
-            _rotation = (_rotation + WheelSpeed * deltaTime) % MathHelper.TwoPi;
+            _rotation = (_rotation + _wheelSpeed * deltaTime) % MathHelper.TwoPi;
+        }
+        public void IncreaseSpeed()
+        {
+            _wheelSpeed += 0.1f;
+        }
+
+        public void DecreaseSpeed()
+        {
+            _wheelSpeed = MathF.Max(0.1f, _wheelSpeed - 0.1f);
+        }
+
+        public void ResetSpeed()
+        {
+            _wheelSpeed = DefaultWheelSpeed;
         }
 
         public void DrawFrame(ShaderProgram shader)
