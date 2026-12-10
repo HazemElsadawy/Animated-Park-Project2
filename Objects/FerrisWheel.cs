@@ -1,3 +1,4 @@
+
 using Animated_Park_Project.Core;
 using OpenTK.Mathematics;
 
@@ -6,9 +7,9 @@ namespace Animated_Park_Project.Objects
     /// <summary>Assembles and animates the Ferris wheel base and rim.</summary>
     public sealed class FerrisWheel : IDisposable
     {
-        internal const float CenterX = 400f;
-        internal const float CenterY = 393f;
-        internal const float WheelRadius = 165f;
+        internal const float CenterX = 340f;
+        internal const float CenterY = 320f;
+        internal const float WheelRadius = 150f;
 
         private readonly FerrisWheel_Base _base;
         private readonly FerrisWheel_Rim _rim;
@@ -49,11 +50,19 @@ namespace Animated_Park_Project.Objects
 
         public void Draw(ShaderProgram shader)
         {
+            DrawStructure(shader);
+            DrawCabins(shader);
+        }
+
+        // مفصولان حتى تُرسم أضواء المهرجان على الإطار وتحت الكابينات
+        public void DrawStructure(ShaderProgram shader)
+        {
             _base.DrawSupports(shader);
             _base.DrawPlatform(shader);
             _rim.DrawFrame(shader);
-            _rim.DrawCabinsAndHub(shader);
         }
+
+        public void DrawCabins(ShaderProgram shader) => _rim.DrawCabinsAndHub(shader);
 
         public void Dispose()
         {

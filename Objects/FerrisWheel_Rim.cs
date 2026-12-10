@@ -1,3 +1,4 @@
+
 using Animated_Park_Project.Core;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -9,6 +10,7 @@ namespace Animated_Park_Project.Objects
     {
         private const int SpokeCount = 8;
         private const int CabinCount = 8;
+        private const float CabinScale = 0.85f;
         private const float DefaultWheelSpeed = 0.38f;
         private float _wheelSpeed = DefaultWheelSpeed;
 
@@ -67,7 +69,8 @@ namespace Animated_Park_Project.Objects
             for (int i = 0; i < CabinCount; i++)
             {
                 float phase = MathHelper.PiOver2 + i * MathHelper.TwoPi / CabinCount + _rotation;
-                Matrix4 cabinModel = Matrix4.CreateRotationZ(-phase)
+                Matrix4 cabinModel = Matrix4.CreateScale(CabinScale, CabinScale, 1f)
+                                   * Matrix4.CreateRotationZ(-phase)
                                    * Matrix4.CreateTranslation(0f, FerrisWheel.WheelRadius, 0f)
                                    * Matrix4.CreateRotationZ(phase)
                                    * Matrix4.CreateTranslation(FerrisWheel.CenterX, FerrisWheel.CenterY, 0f);

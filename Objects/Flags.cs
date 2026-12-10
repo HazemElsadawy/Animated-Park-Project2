@@ -1,3 +1,5 @@
+
+
 using Animated_Park_Project.Core;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -11,10 +13,10 @@ namespace Animated_Park_Project.Objects
     public sealed class Flag : IDisposable
     {
         // مكان أسفل العمود في العالم (800x600)، غيّره لو عايز تنقل العلم
-        public Vector2 Origin = new Vector2(680f, 380f);
+        public Vector2 Origin = new Vector2(ParkLayout.FlagX, ParkLayout.GroundTop - 8f);
 
         private const float PoleHeight = 120f;
-        private const float ClothWidth = 90f;
+        private const float ClothWidth = 70f;
         private const float ClothHeight = 40f;
 
         private readonly Mesh _pole;
@@ -79,7 +81,7 @@ namespace Animated_Park_Project.Objects
             // الجنب اللي عند العمود (x = 0) ما بيتحركش، والطرف البعيد بيطلع وينزل
             float k = 0.3f * MathF.Sin(_time * 3f);
             Matrix4 shear = new Matrix4(
-                1f, k,  0f, 0f,
+                1f, k, 0f, 0f,
                 0f, 1f, 0f, 0f,
                 0f, 0f, 1f, 0f,
                 0f, 0f, 0f, 1f);

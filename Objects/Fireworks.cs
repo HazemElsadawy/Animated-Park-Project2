@@ -1,4 +1,6 @@
 ﻿
+
+
 using System;
 using System.Collections.Generic;
 using Animated_Park_Project.Core;
@@ -28,7 +30,15 @@ namespace Animated_Park_Project.Objects
             public int ColorIndex;
         }
 
+        // الانفجارات تتناوب بين يمين ويسار السماء، بعيداً عن الحواف
+        private static readonly Vector2[] BurstCenters =
+        {
+            new Vector2(635f, 470f),
+            new Vector2(170f, 480f)
+        };
+
         private readonly List<Spark> _sparks = new();
+        private int _burstIndex;
         private readonly Mesh[] _sparkMeshes;
 
         private float _burstTimer;
@@ -58,7 +68,8 @@ namespace Animated_Park_Project.Objects
 
         private void SpawnBurst()
         {
-            Vector2 center = new(400f, 535f);
+            Vector2 center = BurstCenters[_burstIndex];
+            _burstIndex = (_burstIndex + 1) % BurstCenters.Length;
 
             for (int i = 0; i < SparkCount; i++)
             {

@@ -1,3 +1,4 @@
+
 using Animated_Park_Project.Core;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -11,16 +12,19 @@ namespace Animated_Park_Project.Objects
     public sealed class Balloons : IDisposable
     {
         private const int Segments = 32;
-        private const float RadiusX = 24f;
-        private const float RadiusY = 32f;
-        private const float StringLength = 50f;
+        private const float RadiusX = 20f;
+        private const float RadiusY = 26f;
+
+        // كل الخيوط مربوطة في نقطة واحدة على الأرض
+        private static readonly Vector2 Anchor =
+            new Vector2(ParkLayout.BalloonAnchorX, ParkLayout.GroundTop - 4f);
 
         // مكان كل بالونة، ولكل واحدة طور وسرعة مختلفين عشان ما يتحركوش مع بعض
         private readonly Vector2[] _centers =
         {
-            new Vector2(120, 480),
-            new Vector2(200, 520),
-            new Vector2(280, 490),
+            new Vector2(62, 205),
+            new Vector2(105, 248),
+            new Vector2(147, 200),
         };
         private readonly float[] _phases = { 0f, 1.3f, 2.1f };
         private readonly float[] _speeds = { 1.5f, 1.2f, 1.8f };
@@ -42,11 +46,11 @@ namespace Animated_Park_Project.Objects
             for (int i = 0; i < _balloons.Length; i++)
                 _balloons[i] = new Mesh(CreateBalloon(_colors[i]));
 
-            // خيط البالونة، نفس الشكل للكل لأنه مرسوم حوالين (0,0)
+            // خط بطول 1 على محور x، يُمدد ويُدار ليصل كل بالونة بنقطة الربط
             _string = new Mesh(Shapes.CreateLine(
-                new Vector2(0, -RadiusY),
-                new Vector2(0, -RadiusY - StringLength),
-                new Color4(0.8f, 0.8f, 0.8f, 1f)));
+                Vector2.Zero,
+                Vector2.UnitX,
+                new Color4(0.45f, 0.45f, 0.5f, 1f)));
         }
 
         // البالونة مرسومة حوالين (0,0) عشان الـ Scaling يحصل حوالين مركزها
@@ -109,9 +113,18 @@ namespace Animated_Park_Project.Objects
                 Matrix4 model = Matrix4.CreateScale(s, s, 1f)
                               * Matrix4.CreateTranslation(_centers[i].X, _centers[i].Y + bob, 0f);
 
+                // الخيط أولاً: من أسفل البالونة الحالي إلى نقطة الربط
+                Vector2 knot = new Vector2(_centers[i].X, _centers[i].Y + bob - RadiusY * s);
+                Vector2 toAnchor = Anchor - knot;
+                Matrix4 stringModel = Matrix4.CreateScale(toAnchor.Length, 1f, 1f)
+                                    * Matrix4.CreateRotationZ(MathF.Atan2(toAnchor.Y, toAnchor.X))
+                                    * Matrix4.CreateTranslation(knot.X, knot.Y, 0f);
+
+                shader.SetMatrix4("uModel", stringModel);
+                _string.Draw();
+
                 shader.SetMatrix4("uModel", model);
                 _balloons[i].Draw();
-                _string.Draw();
             }
         }
 

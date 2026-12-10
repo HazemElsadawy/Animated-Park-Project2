@@ -1,3 +1,4 @@
+
 using Animated_Park_Project.Core;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -7,7 +8,10 @@ namespace Animated_Park_Project.Objects
     /// <summary>The Ferris wheel's illuminated A-frame supports and loading platform.</summary>
     public sealed class FerrisWheel_Base : IDisposable
     {
-        private const int PlatformLightCount = 12;
+        private const int PlatformLightCount = 7;
+        private const float PlatformWidth = 200f;
+        private const float LegSpread = 80f;
+        private const float PlatformY = ParkLayout.GroundTop + 4f;
         private static readonly Color4 FrameColor = new(0.35f, 0.035f, 0.045f, 1f);
         private static readonly Color4 FrameHighlight = new(0.54f, 0.075f, 0.055f, 1f);
         private static readonly Color4 CabinRed = new(0.86f, 0.12f, 0.10f, 1f);
@@ -31,15 +35,20 @@ namespace Animated_Park_Project.Objects
         private static ShapeData CreatePlatform()
         {
             var geometry = new FerrisWheelGeometry();
-            geometry.AddRoundedRectangle(new Vector2(FerrisWheel.CenterX, 38f), 690f, 48f, 9f, FrameColor);
-            geometry.AddRectangle(new Vector2(FerrisWheel.CenterX, 59f), 680f, 12f, FrameHighlight);
+            geometry.AddRoundedRectangle(new Vector2(FerrisWheel.CenterX, PlatformY),
+                PlatformWidth, 20f, 6f, FrameColor);
+            geometry.AddRectangle(new Vector2(FerrisWheel.CenterX, PlatformY + 8f),
+                PlatformWidth - 10f, 6f, FrameHighlight);
+
+            float firstX = FerrisWheel.CenterX - PlatformWidth * 0.5f + 16f;
+            float step = (PlatformWidth - 32f) / (PlatformLightCount - 1);
 
             for (int i = 0; i < PlatformLightCount; i++)
             {
-                float x = 72f + i * (656f / (PlatformLightCount - 1));
-                geometry.AddCircle(new Vector2(x, 59f), 10f, FrameHighlight, 20);
-                geometry.AddCircle(new Vector2(x, 60f), 6f, LightGold, 20);
-                geometry.AddCircle(new Vector2(x, 61f), 3f, LightCore, 16);
+                float x = firstX + i * step;
+                geometry.AddCircle(new Vector2(x, PlatformY), 6f, FrameHighlight, 20);
+                geometry.AddCircle(new Vector2(x, PlatformY), 4f, LightGold, 20);
+                geometry.AddCircle(new Vector2(x, PlatformY + 1f), 2f, LightCore, 16);
             }
 
             return geometry.ToShapeData();
@@ -48,21 +57,20 @@ namespace Animated_Park_Project.Objects
         private static ShapeData CreateSupports()
         {
             var geometry = new FerrisWheelGeometry();
-            const float platformY = 59f;
 
             for (int side = -1; side <= 1; side += 2)
             {
                 Vector2 start = new(FerrisWheel.CenterX + side * 12f, FerrisWheel.CenterY - 5f);
-                Vector2 end = new(FerrisWheel.CenterX + side * 228f, platformY);
-                geometry.AddSegment(start, end, 25f, FrameColor);
-                geometry.AddSegment(start, end, 13f, CabinRed);
+                Vector2 end = new(FerrisWheel.CenterX + side * LegSpread, PlatformY + 6f);
+                geometry.AddSegment(start, end, 18f, FrameColor);
+                geometry.AddSegment(start, end, 9f, CabinRed);
 
-                for (int i = 1; i <= 8; i++)
+                for (int i = 1; i <= 7; i++)
                 {
-                    Vector2 point = Vector2.Lerp(start, end, i / 9f);
-                    geometry.AddCircle(point, 9f, FrameHighlight, 20);
-                    geometry.AddCircle(point, 6f, LightGold, 20);
-                    geometry.AddCircle(point, 3f, LightCore, 16);
+                    Vector2 point = Vector2.Lerp(start, end, i / 8f);
+                    geometry.AddCircle(point, 6f, FrameHighlight, 20);
+                    geometry.AddCircle(point, 4f, LightGold, 20);
+                    geometry.AddCircle(point, 2f, LightCore, 16);
                 }
             }
 

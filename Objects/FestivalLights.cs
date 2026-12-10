@@ -1,4 +1,5 @@
 ﻿
+
 using Animated_Park_Project.Core;
 using OpenTK.Mathematics;
 
@@ -7,9 +8,10 @@ namespace Animated_Park_Project.Objects
     public sealed class FestivalLights : IDisposable
     {
         private const int BulbCount = 24;
-        private const float CenterX = 400f;
-        private const float CenterY = 393f;
-        private const float LightRadius = 172f;
+        // مأخوذة من العجلة مباشرة حتى تبقى متطابقة معها لو تغيّر موضعها
+        private const float CenterX = FerrisWheel.CenterX;
+        private const float CenterY = FerrisWheel.CenterY;
+        private const float LightRadius = FerrisWheel.WheelRadius - 4f;
 
         private readonly Mesh[] _bulbs;
         private float _time;

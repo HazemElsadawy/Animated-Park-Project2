@@ -1,3 +1,4 @@
+
 using Animated_Park_Project.Objects;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -11,13 +12,18 @@ namespace Animated_Park_Project.Core
     public sealed class ParkWindow : GameWindow
     {
         // أبعاد العالم المنطقي: كل إحداثيات الأشكال تُكتب بهذه الوحدات
-        public const float WorldWidth = 800f;
+        public const float WorldWidth = 1000f;
         public const float WorldHeight = 600f;
 
         private ShaderProgram? _shader;
         private FerrisWheel? _ferrisWheel;
         private FestivalLights? _festivalLights;
         private Fireworks? _fireworks;
+        private Background? _background;
+        private Clouds? _clouds;
+        private Flag? _flag;
+        private Balloons? _balloons;
+        private Carousel? _carousel;
         private bool _isNight = false;
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
@@ -29,7 +35,8 @@ namespace Animated_Park_Project.Core
         {
             base.OnLoad();
 
-            GL.ClearColor(0.98f, 0.98f, 0.97f, 1.0f);
+            // لون الأشرطة الجانبية عند تغيير نسبة النافذة (السماء ترسمها Background)
+            GL.ClearColor(0f, 0f, 0f, 1f);
 
             string shaderDir = Path.Combine(AppContext.BaseDirectory, "Shaders");
             _shader = new ShaderProgram(
@@ -40,13 +47,16 @@ namespace Animated_Park_Project.Core
                 Matrix4.CreateOrthographicOffCenter(0f, WorldWidth, 0f, WorldHeight, -1f, 1f));
             _shader.SetMatrix4("uView", Matrix4.Identity);
 
-            _ferrisWheel = new FerrisWheel();
-
-            _festivalLights = new FestivalLights();
-
-            _fireworks = new Fireworks();
-
             UpdateViewport();
+
+            _background = new Background();
+            _clouds = new Clouds();
+            _ferrisWheel = new FerrisWheel();
+            _festivalLights = new FestivalLights();
+            _flag = new Flag();
+            _balloons = new Balloons();
+            _carousel = new Carousel();
+            _fireworks = new Fireworks();
         }
 
         protected override void OnUpdateFrame(FrameEventArgs args)
@@ -60,38 +70,41 @@ namespace Animated_Park_Project.Core
             if (KeyboardState.IsKeyPressed(Keys.Space))
                 _ferrisWheel?.TogglePause();
 
-            // Increase Speed
-            if (KeyboardState.IsKeyPressed(Keys.Up))
+            // Increase Speed: سهم لأعلى أو +
+            if (KeyboardState.IsKeyPressed(Keys.Up) ||
+                KeyboardState.IsKeyPressed(Keys.Equal) ||
+                KeyboardState.IsKeyPressed(Keys.KeyPadAdd))
                 _ferrisWheel?.IncreaseSpeed();
 
-            // Decrease Speed
-            if (KeyboardState.IsKeyPressed(Keys.Down))
+            // Decrease Speed: سهم لأسفل أو -
+            if (KeyboardState.IsKeyPressed(Keys.Down) ||
+                KeyboardState.IsKeyPressed(Keys.Minus) ||
+                KeyboardState.IsKeyPressed(Keys.KeyPadSubtract))
                 _ferrisWheel?.DecreaseSpeed();
 
-            // Reset Speed
+            // Reset: سرعة العجلة وحركة العلم والبالونات والغيوم والكاروسيل
             if (KeyboardState.IsKeyPressed(Keys.R))
-                _ferrisWheel?.ResetSpeed();
-
-            if (KeyboardState.IsKeyPressed(Keys.D))
             {
-                _isNight = !_isNight;
-
-                if (_isNight)
-                {
-                    GL.ClearColor(0.04f, 0.06f, 0.16f, 1f);
-                }
-                else
-                {
-                    GL.ClearColor(0.98f, 0.98f, 0.97f, 1f);
-                }
+                _ferrisWheel?.ResetSpeed();
+                _flag?.Reset();
+                _balloons?.Reset();
+                _clouds?.Reset();
+                _carousel?.Reset();
             }
 
-            _ferrisWheel?.Update((float)args.Time);
+            // Day / Night
+            if (KeyboardState.IsKeyPressed(Keys.D))
+                _isNight = !_isNight;
 
-            _festivalLights?.Update((float)args.Time);
+            float deltaTime = (float)args.Time;
 
-            _fireworks?.Update((float)args.Time);
-
+            _clouds?.Update(deltaTime);
+            _ferrisWheel?.Update(deltaTime);
+            _festivalLights?.Update(deltaTime);
+            _flag?.Update(deltaTime);
+            _balloons?.Update(deltaTime);
+            _carousel?.Update(deltaTime);
+            _fireworks?.Update(deltaTime);
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -103,15 +116,21 @@ namespace Animated_Park_Project.Core
             ShaderProgram shader = _shader!;
             shader.Use();
 
-            _ferrisWheel?.Draw(shader);
+            // الترتيب من الخلف إلى الأمام
+            _background?.Draw(shader, _isNight);
+            _clouds?.Draw(shader, _isNight);
+
+            _ferrisWheel?.DrawStructure(shader);
+            if (_isNight)
+                _festivalLights?.Draw(shader);
+            _ferrisWheel?.DrawCabins(shader);
+
+            _flag?.Draw(shader);
+            _balloons?.Draw(shader);
+            _carousel?.Draw(shader);
 
             if (_isNight)
-            {
-                _festivalLights?.Draw(shader);
-
                 _fireworks?.Draw(shader);
-            }
-
 
             SwapBuffers();
         }
@@ -134,15 +153,18 @@ namespace Animated_Park_Project.Core
         // OnUnload يُستدعى وسياق OpenGL ما زال فعالاً، لذلك نحرر الموارد هنا
         protected override void OnUnload()
         {
-            _ferrisWheel?.Dispose();
-
-            _shader?.Dispose();
-
-            _festivalLights?.Dispose();
-
             _fireworks?.Dispose();
+            _carousel?.Dispose();
+            _balloons?.Dispose();
+            _flag?.Dispose();
+            _festivalLights?.Dispose();
+            _ferrisWheel?.Dispose();
+            _clouds?.Dispose();
+            _background?.Dispose();
+            _shader?.Dispose();
 
             base.OnUnload();
         }
     }
 }
+ 
