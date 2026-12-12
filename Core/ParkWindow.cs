@@ -1,5 +1,7 @@
 
+
 using Animated_Park_Project.Objects;
+using Animated_Park_Project.UI;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
@@ -12,7 +14,7 @@ namespace Animated_Park_Project.Core
     public sealed class ParkWindow : GameWindow
     {
         // أبعاد العالم المنطقي: كل إحداثيات الأشكال تُكتب بهذه الوحدات
-        public const float WorldWidth = 1000f;
+        public const float WorldWidth = 800f;
         public const float WorldHeight = 600f;
 
         private ShaderProgram? _shader;
@@ -24,7 +26,10 @@ namespace Animated_Park_Project.Core
         private Flag? _flag;
         private Balloons? _balloons;
         private Carousel? _carousel;
-        private bool _isNight = false;
+
+        // طبقة الواجهة: منفصلة عن المشهد
+        private ImGuiController? _imgui;
+        private readonly ControlPanel _panel = new();
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
             : base(gameSettings, nativeSettings)
@@ -57,6 +62,14 @@ namespace Animated_Park_Project.Core
             _balloons = new Balloons();
             _carousel = new Carousel();
             _fireworks = new Fireworks();
+
+            _imgui = new ImGuiController();
+        }
+
+        protected override void OnTextInput(TextInputEventArgs e)
+        {
+            base.OnTextInput(e);
+            _imgui?.AddChar(e.Unicode);
         }
 
         protected override void OnUpdateFrame(FrameEventArgs args)
@@ -66,71 +79,122 @@ namespace Animated_Park_Project.Core
             if (KeyboardState.IsKeyDown(Keys.Escape))
                 Close();
 
-            // Pause and Resume
-            if (KeyboardState.IsKeyPressed(Keys.Space))
-                _ferrisWheel?.TogglePause();
+            // لا نلتقط الاختصارات أثناء الكتابة داخل حقل في اللوحة
+            bool typing = _imgui?.WantTextInput ?? false;
 
-            // Increase Speed: سهم لأعلى أو +
-            if (KeyboardState.IsKeyPressed(Keys.Up) ||
-                KeyboardState.IsKeyPressed(Keys.Equal) ||
-                KeyboardState.IsKeyPressed(Keys.KeyPadAdd))
-                _ferrisWheel?.IncreaseSpeed();
-
-            // Decrease Speed: سهم لأسفل أو -
-            if (KeyboardState.IsKeyPressed(Keys.Down) ||
-                KeyboardState.IsKeyPressed(Keys.Minus) ||
-                KeyboardState.IsKeyPressed(Keys.KeyPadSubtract))
-                _ferrisWheel?.DecreaseSpeed();
-
-            // Reset: سرعة العجلة وحركة العلم والبالونات والغيوم والكاروسيل
-            if (KeyboardState.IsKeyPressed(Keys.R))
+            if (!typing)
             {
-                _ferrisWheel?.ResetSpeed();
-                _flag?.Reset();
-                _balloons?.Reset();
-                _clouds?.Reset();
-                _carousel?.Reset();
+                // Pause and Resume (العجلة)
+                if (KeyboardState.IsKeyPressed(Keys.Space))
+                    _panel.PlayWheel = !_panel.PlayWheel;
+
+                // Increase Speed: سهم لأعلى أو +
+                if (KeyboardState.IsKeyPressed(Keys.Up) ||
+                    KeyboardState.IsKeyPressed(Keys.Equal) ||
+                    KeyboardState.IsKeyPressed(Keys.KeyPadAdd))
+                    _ferrisWheel?.IncreaseSpeed();
+
+                // Decrease Speed: سهم لأسفل أو -
+                if (KeyboardState.IsKeyPressed(Keys.Down) ||
+                    KeyboardState.IsKeyPressed(Keys.Minus) ||
+                    KeyboardState.IsKeyPressed(Keys.KeyPadSubtract))
+                    _ferrisWheel?.DecreaseSpeed();
+
+                if (KeyboardState.IsKeyPressed(Keys.R))
+                    ResetAnimations();
+
+                // إظهار/إخفاء اللوحة
+                if (KeyboardState.IsKeyPressed(Keys.F1))
+                    _panel.IsVisible = !_panel.IsVisible;
+
+                // Day / Night
+                if (KeyboardState.IsKeyPressed(Keys.D))
+                    _panel.IsNight = !_panel.IsNight;
             }
 
-            // Day / Night
-            if (KeyboardState.IsKeyPressed(Keys.D))
-                _isNight = !_isNight;
+            if (_panel.ResetAnimationsRequested)
+            {
+                _panel.ResetAnimationsRequested = false;
+                ResetAnimations();
+            }
 
-            float deltaTime = (float)args.Time;
+            if (_panel.ResetAllRequested)
+            {
+                _panel.ResetAllRequested = false;
+                ResetAnimations();
+                _panel.RestoreAllDefaults();
+            }
 
-            _clouds?.Update(deltaTime);
-            _ferrisWheel?.Update(deltaTime);
-            _festivalLights?.Update(deltaTime);
-            _flag?.Update(deltaTime);
-            _balloons?.Update(deltaTime);
-            _carousel?.Update(deltaTime);
-            _fireworks?.Update(deltaTime);
+            float dt = (float)args.Time;
+
+            _clouds?.Update(Step(dt, _panel.PlayClouds, _panel.SpeedClouds));
+            _ferrisWheel?.Update(Step(dt, _panel.PlayWheel, _panel.SpeedWheel));
+            _festivalLights?.Update(Step(dt, _panel.PlayLights, _panel.SpeedLights));
+            _flag?.Update(Step(dt, _panel.PlayFlag, _panel.SpeedFlag));
+            _balloons?.Update(Step(dt, _panel.PlayBalloons, _panel.SpeedBalloons));
+            _carousel?.Update(Step(dt, _panel.PlayCarousel, _panel.SpeedCarousel));
+            _fireworks?.Update(Step(dt, _panel.PlayFireworks, _panel.SpeedFireworks));
+        }
+
+        private float Step(float dt, bool play, float speed) =>
+            (_panel.PauseAll || !play) ? 0f : dt * speed;
+
+        private void ResetAnimations()
+        {
+            _ferrisWheel?.ResetSpeed();
+            _flag?.Reset();
+            _balloons?.Reset();
+            _clouds?.Reset();
+            _carousel?.Reset();
+            _panel.RestoreAnimationDefaults();
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
         {
             base.OnRenderFrame(args);
 
+            if (ClientSize.X <= 0 || ClientSize.Y <= 0)
+                return;
+
             GL.Clear(ClearBufferMask.ColorBufferBit);
+
+            // 1) بناء إطار الواجهة (يغيّر قيم اللوحة فقط)
+            _imgui?.BeginFrame(this, (float)args.Time);
+            _panel.Draw(ClientSize.X, ClientSize.Y);
+
+            // 2) المشهد في منطقة العرض الخاصة به (يسار الشريط الجانبي)
+            UpdateViewport();
 
             ShaderProgram shader = _shader!;
             shader.Use();
 
-            // الترتيب من الخلف إلى الأمام
-            _background?.Draw(shader, _isNight);
-            _clouds?.Draw(shader, _isNight);
+            bool night = _panel.IsNight;
 
-            _ferrisWheel?.DrawStructure(shader);
-            if (_isNight)
+            // الترتيب من الخلف إلى الأمام (كما كان)
+            _background?.Draw(shader, night);
+
+            if (_panel.ShowClouds)
+                _clouds?.Draw(shader, night);
+
+            if (_panel.ShowWheel)
+                _ferrisWheel?.DrawStructure(shader);
+            if (night && _panel.ShowLights)
                 _festivalLights?.Draw(shader);
-            _ferrisWheel?.DrawCabins(shader);
+            if (_panel.ShowWheel)
+                _ferrisWheel?.DrawCabins(shader);
 
-            _flag?.Draw(shader);
-            _balloons?.Draw(shader);
-            _carousel?.Draw(shader);
+            if (_panel.ShowFlag)
+                _flag?.Draw(shader);
+            if (_panel.ShowBalloons)
+                _balloons?.Draw(shader);
+            if (_panel.ShowCarousel)
+                _carousel?.Draw(shader);
 
-            if (_isNight)
+            if (night && _panel.ShowFireworks)
                 _fireworks?.Draw(shader);
+
+            // 3) الواجهة فوق كل شيء بمنفذ عرض كامل النافذة
+            _imgui?.Render(ClientSize.X, ClientSize.Y);
 
             SwapBuffers();
         }
@@ -141,18 +205,23 @@ namespace Animated_Park_Project.Core
             UpdateViewport();
         }
 
-        // يحافظ على نسبة 4:3 حتى لا تتحول الدائرة إلى قطع ناقص عند تغيير حجم النافذة
+        // يحافظ على نسبة 4:3 حتى لا تتحول الدائرة إلى قطع ناقص عند تغيير حجم النافذة.
+        // المشهد يُوضع في المساحة المتبقية على يسار الشريط الجانبي، ولا يتغير شيء داخله.
         private void UpdateViewport()
         {
-            float scale = MathF.Min(ClientSize.X / WorldWidth, ClientSize.Y / WorldHeight);
-            int width = (int)(WorldWidth * scale);
-            int height = (int)(WorldHeight * scale);
-            GL.Viewport((ClientSize.X - width) / 2, (ClientSize.Y - height) / 2, width, height);
+            int availableWidth = Math.Max(1, ClientSize.X - (int)_panel.ReservedWidth);
+            int availableHeight = Math.Max(1, ClientSize.Y);
+
+            float scale = MathF.Min(availableWidth / WorldWidth, availableHeight / WorldHeight);
+            int width = Math.Max(1, (int)(WorldWidth * scale));
+            int height = Math.Max(1, (int)(WorldHeight * scale));
+            GL.Viewport((availableWidth - width) / 2, (availableHeight - height) / 2, width, height);
         }
 
         // OnUnload يُستدعى وسياق OpenGL ما زال فعالاً، لذلك نحرر الموارد هنا
         protected override void OnUnload()
         {
+            _imgui?.Dispose();
             _fireworks?.Dispose();
             _carousel?.Dispose();
             _balloons?.Dispose();
@@ -167,4 +236,4 @@ namespace Animated_Park_Project.Core
         }
     }
 }
- 
+
