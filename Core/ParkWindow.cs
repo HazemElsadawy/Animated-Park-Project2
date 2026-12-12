@@ -4,6 +4,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+using Animated_Park_Project.Audio;
 
 namespace Animated_Park_Project.Core
 {
@@ -18,6 +19,7 @@ namespace Animated_Park_Project.Core
         private FerrisWheel? _ferrisWheel;
         private FestivalLights? _festivalLights;
         private Fireworks? _fireworks;
+        private AudioManager? _audio;
         private bool _isNight = false;
 
         public ParkWindow(GameWindowSettings gameSettings, NativeWindowSettings nativeSettings)
@@ -45,6 +47,28 @@ namespace Animated_Park_Project.Core
             _festivalLights = new FestivalLights();
 
             _fireworks = new Fireworks();
+
+            _audio = new AudioManager();
+
+            _fireworks.BurstStarted += () =>
+            {
+                if (_isNight)
+                {
+                    string fireworksPath = Path.Combine(
+                        AppContext.BaseDirectory,
+                        "Sounds",
+                        "fireworks.wav"
+                    );
+
+                    _audio?.PlayFireworksSound(fireworksPath);
+                }
+            };
+
+            string soundsDir = Path.Combine(AppContext.BaseDirectory, "Sounds");
+
+            string musicPath = Path.Combine(soundsDir, "background.wav");
+
+            _audio.PlayBackgroundMusic(musicPath);
 
             UpdateViewport();
         }
@@ -134,12 +158,13 @@ namespace Animated_Park_Project.Core
         // OnUnload يُستدعى وسياق OpenGL ما زال فعالاً، لذلك نحرر الموارد هنا
         protected override void OnUnload()
         {
+            // Stop and release audio resources
+            _audio?.Dispose();
+            _audio = null;
+
             _ferrisWheel?.Dispose();
-
             _shader?.Dispose();
-
             _festivalLights?.Dispose();
-
             _fireworks?.Dispose();
 
             base.OnUnload();

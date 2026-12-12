@@ -34,6 +34,7 @@ namespace Animated_Park_Project.Objects
         private float _burstTimer;
         private float _time;
         private bool _disposed;
+        public event Action? BurstStarted;
 
         public Fireworks()
         {
@@ -78,6 +79,8 @@ namespace Animated_Park_Project.Objects
                     MaxLife = 1.4f,
                     ColorIndex = i % Colors.Length
                 };
+
+                BurstStarted?.Invoke();
 
                 _sparks.Add(spark);
             }
