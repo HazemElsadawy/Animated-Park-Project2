@@ -1,23 +1,41 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>Animated_Park_Project</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<RootNamespace>Animated_Park_Project</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
-    <PackageReference Include="OpenTK" Version="4.8.2" />
-  </ItemGroup>
+	<ItemGroup>
+		<!-- OpenGL Graphics -->
+		<PackageReference Include="OpenTK" Version="4.8.2" />
 
-  <!-- Copy shader files next to the executable on every build -->
-  <ItemGroup>
-    <Content Include="Shaders\**\*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
+		<!-- ImGui Dashboard -->
+		<PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+
+		<!-- Audio System -->
+		<PackageReference Include="NAudio" Version="2.2.1" />
+	</ItemGroup>
+
+	<!-- Copy shader files to output directory -->
+	<ItemGroup>
+		<Content Include="Shaders\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<!-- Sounds folder -->
+	<ItemGroup>
+		<Folder Include="Sounds\" />
+	</ItemGroup>
+
+	<!-- Copy audio files to output directory -->
+	<ItemGroup>
+		<Content Include="Sounds\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
 
 </Project>
