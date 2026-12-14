@@ -19,28 +19,68 @@ The application opens a resizable desktop window with a 2D park scene and an ImG
 ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-5586A4?style=for-the-badge&logo=opengl&logoColor=white)
 ![ImGui](https://img.shields.io/badge/ImGui.NET-1.91.6.1-F7B500?style=for-the-badge)
  
-[Features](#-features) · [Requirements](#-requirements) · [Build & Run](#-build-and-run) · [Controls](#-controls) · [Layout](#-project-layout) · [Dependencies](#-dependencies) · [Docs](#-further-documentation) · [Team](#-project-team)
+<br />
+ 
+[✨ Features](#-features) · [📋 Requirements](#-requirements) · [🚀 Build & Run](#-build-and-run) · [🎮 Controls](#-controls) · [🗂️ Layout](#️-project-layout) · [📦 Dependencies](#-dependencies) · [📚 Docs](#-further-documentation) · [👥 Team](#-project-team)
  
 </div>
  
 ---
  
-## 📸 Overview
+## 📸 At a Glance
  
+<div align="center">
+ 
+<table>
+  <tr>
+    <td align="center"><sub>WINDOW</sub><br /><b><code>1000 × 600</code></b></td>
+    <td align="center"><sub>LOGICAL SPACE</sub><br /><b><code>800 × 600</code></b></td>
+    <td align="center"><sub>VIEWPORT</sub><br /><b><code>4:3</code></b></td>
+    <td align="center"><sub>GRAPHICS API</sub><br /><b><code>OpenGL 3.3</code></b></td>
+  </tr>
+</table>
+ 
+</div>
+ 
+> [!NOTE]
 > The park lives in an **800 × 600 logical coordinate space**, rendered inside a **1000 × 600** window created by `Program.cs`. The scene keeps a **4:3 viewport** no matter how the window is resized.
  
 ---
  
 ## ✨ Features
  
-| | Feature |
-|---|---|
-| 🌗 | Day and night backgrounds, with clouds that move across the sky. |
-| 🎡 | An animated Ferris wheel, carousel, flag, and balloons. |
-| 🎆 | Festival lights and fireworks that are shown in night mode. |
-| 🎛️ | Per-animation play/pause and speed controls, plus visibility switches. |
-| ⏯️ | A global pause, animation reset, and reset-all option. |
-| 🖼️ | A 4:3 scene viewport that preserves the scene proportions as the window is resized. |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🌗 Day / Night Sky</h3>
+      Day and night backgrounds, with clouds that move across the sky.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎡 Animated Rides</h3>
+      An animated Ferris wheel, carousel, flag, and balloons.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎆 Night Effects</h3>
+      Festival lights and fireworks that are shown in night mode.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎛️ Per-Animation Controls</h3>
+      Per-animation play/pause and speed controls, plus visibility switches.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⏯️ Global Playback &amp; Reset</h3>
+      A global pause, animation reset, and reset-all option.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🖼️ 4:3 Responsive Viewport</h3>
+      A 4:3 scene viewport that preserves the scene proportions as the window is resized.
+    </td>
+  </tr>
+</table>
  
 ---
  
@@ -73,46 +113,72 @@ dotnet build GraphicsScene.csproj
  
 ## 🎮 Controls
  
+### ⌨️ Keyboard shortcuts
+ 
 | Input | Action |
 |---|---|
-| `Space` | Pause or resume the Ferris wheel |
-| `Up` / `+` | Increase Ferris wheel speed |
-| `Down` / `-` | Decrease Ferris wheel speed |
-| `R` | Reset animation state and animation speeds |
-| `D` | Toggle day/night mode |
-| `F1` | Hide or show the control panel |
-| `Esc` | Close the application |
+| <kbd>Space</kbd> | Pause or resume the Ferris wheel |
+| <kbd>Up</kbd> / <kbd>+</kbd> | Increase Ferris wheel speed |
+| <kbd>Down</kbd> / <kbd>-</kbd> | Decrease Ferris wheel speed |
+| <kbd>R</kbd> | Reset animation state and animation speeds |
+| <kbd>D</kbd> | Toggle day/night mode |
+| <kbd>F1</kbd> | Hide or show the control panel |
+| <kbd>Esc</kbd> | Close the application |
  
-The control panel also provides play/pause switches and speed sliders for each animated element, visibility switches, a global pause, and reset buttons.
+### 🎛️ ImGui control panel
+ 
+| Control | What it does |
+|---|---|
+| ⏯️ Play/pause switches | Start or stop each animated element |
+| 🎚️ Speed sliders | Adjust the speed of each animated element |
+| 👁️ Visibility switches | Show or hide scene elements |
+| ⏸️ Global pause | Pause every animation at once |
+| 🔄 Reset buttons | Reset animations or everything |
+ 
+> [!TIP]
+> Press <kbd>F1</kbd> to hide or show the control panel, and <kbd>D</kbd> to switch to night mode and see the festival lights and fireworks.
  
 ---
  
 ## 🗂️ Project layout
  
 ```text
-Core/       Window lifecycle and OpenGL shader handling
-Objects/    Park scene elements, shape geometry, and GPU meshes
-Shaders/    OpenGL vertex and fragment shaders
-UI/         ImGui controller and reusable control widgets
-Docs/       Architecture and team setup notes
-Program.cs  Application entry point and window configuration
+GraphicsScene.csproj
+Program.cs
+├── Core/
+├── Objects/
+├── Shaders/
+├── UI/
+└── Docs/
 ```
+ 
+| Path | Responsibility |
+|---|---|
+| `Core/` | Window lifecycle and OpenGL shader handling |
+| `Objects/` | Park scene elements, shape geometry, and GPU meshes |
+| `Shaders/` | OpenGL vertex and fragment shaders |
+| `UI/` | ImGui controller and reusable control widgets |
+| `Docs/` | Architecture and team setup notes |
+| `Program.cs` | Application entry point and window configuration |
+ 
+### 🧩 Architecture and data flow
  
 Scene objects build their geometry as meshes and draw through the shared shader. `ParkWindow` owns scene setup, animation updates, draw order, and resource cleanup. The UI stores control state, which `ParkWindow` applies to the scene.
  
-<details>
-<summary><b>How the pieces fit together</b></summary>
+```mermaid
+flowchart LR
+    UI["🎛️ UI (ImGui)"] --> CS["Control State"]
+    CS -->|applied by| PW["🪟 ParkWindow"]
+    PW -->|setup · updates · draw order · cleanup| SO["🎡 Scene Objects (Meshes)"]
+    SO -->|draw through| SH["🖍️ Shared OpenGL Shaders"]
  
-<br />
- 
-```text
-UI (ImGui controls)  ──►  control state  ──►  ParkWindow  ──►  Scene objects
-                                                  │                  │
-                                                  │                  └─► build meshes ─► shared shader ─► draw
-                                                  └─► setup · animation updates · draw order · cleanup
+    classDef ui fill:#1b2a38,stroke:#00c2ff,color:#e6f4ff;
+    classDef core fill:#1b2a38,stroke:#f7b500,color:#fff6dd;
+    classDef gpu fill:#1b2a38,stroke:#7cff6b,color:#eaffe6;
+    class UI,CS ui;
+    class PW core;
+    class SO,SH gpu;
 ```
- 
-</details>
  
 ---
  
@@ -138,27 +204,20 @@ UI (ImGui controls)  ──►  control state  ──►  ParkWindow  ──► 
 <table>
   <tr>
     <td align="center" colspan="5">
-      <b>👑 Hazem Mohamed</b><br />
-      <sub><b>Team Leader</b></sub>
+      <br />
+      <h3>👑 Hazem Mohamed</h3>
+      <b>Team Leader</b>
+      <br /><br />
     </td>
   </tr>
   <tr>
-    <td align="center"><b>Rania Salah</b><br /><sub>Team Member</sub></td>
-    <td align="center"><b>Mohamed Hany</b><br /><sub>Team Member</sub></td>
-    <td align="center"><b>Abdel Rahman Shafey</b><br /><sub>Team Member</sub></td>
-    <td align="center"><b>Othman Mohamed</b><br /><sub>Team Member</sub></td>
-    <td align="center"><b>Ziad Assem</b><br /><sub>Team Member</sub></td>
+    <td align="center" width="20%"><br /><b>Rania Salah</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Mohamed Hany</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Abdel Rahman Shafey</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Othman Mohamed</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Ziad Assem</b><br /><sub>Team Member</sub><br /><br /></td>
   </tr>
 </table>
- 
-| Member | Role |
-|---|---|
-| **Hazem Mohamed** | Team Leader |
-| **Rania Salah** | Team Member |
-| **Mohamed Hany** | Team Member |
-| **Abdel Rahman Shafey** | Team Member |
-| **Othman Mohamed** | Team Member |
-| **Ziad Assem** | Team Member |
  
 </div>
  
@@ -166,7 +225,7 @@ UI (ImGui controls)  ──►  control state  ──►  ParkWindow  ──► 
  
 <div align="center">
  
-<sub>Built with C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui — see [LICENSE.txt](LICENSE.txt)</sub>
+<sub>Built with C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui — see <a href="LICENSE.txt">LICENSE.txt</a></sub>
  
 </div>
  
