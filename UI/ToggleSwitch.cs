@@ -1,53 +1,67 @@
 ﻿
 using ImGuiNET;
 using Vector2 = System.Numerics.Vector2;
-using Vector4 = System.Numerics.Vector4;
 
-namespace Animated_Park_Project.UI
+namespace Animated_Park_Project.Core
 {
     /// <summary>
-    /// مفتاح ON/OFF قابل لإعادة الاستخدام، يُرسم بـ ImGui DrawList (مسار ومقبض دائري) مع نص الحالة.
+    /// مفتاح ON/OFF مخصص يُرسم عبر ImDrawList: أخضر مع توهّج خفيف عند التشغيل، رمادي داكن عند الإيقاف،
+    /// ومقبض دائري أبيض بظل خفيف. كل نسخة تحتفظ بحالة حركة الانتقال الخاصة بها
+    /// (لذلك تُنشأ نسخة واحدة لكل مفتاح مرة واحدة، لا في كل إطار).
+    /// يجب على المستدعي عمل ImGui.PushID قبل Draw لتمييز المعرّفات.
     /// </summary>
-    public static class ToggleSwitch
+    public sealed class ToggleSwitch
     {
-        private static readonly Vector4 OnColor = new(0.20f, 0.70f, 0.38f, 1f);
-        private static readonly Vector4 OffColor = new(0.35f, 0.37f, 0.42f, 1f);
-        private static readonly Vector4 Knob = new(0.96f, 0.96f, 0.96f, 1f);
+        private const float AnimSpeed = 10f;   // وحدات/ثانية: الانتقال الكامل ≈ 100ms
 
-        /// <returns>true في الإطار الذي تغيّرت فيه القيمة.</returns>
-        public static bool Draw(string label, ref bool value)
+        private float _t;                      // 0 = OFF ، 1 = ON
+        private bool _initialized;
+
+        /// <summary>يرسم المفتاح ويعالج النقر. يعيد true إذا تغيّرت القيمة في هذا الإطار.</summary>
+        public bool Draw(ImDrawListPtr drawList, Vector2 pos, Vector2 size, ref bool value)
         {
-            ImGui.PushID(label);
-
-            float height = ImGui.GetFrameHeight() * 0.85f;
-            float width = height * 1.8f;
-            Vector2 pos = ImGui.GetCursorScreenPos();
-
+            ImGui.SetCursorScreenPos(pos);
             bool changed = false;
-            if (ImGui.InvisibleButton("##toggle", new Vector2(width, height)))
+            if (ImGui.InvisibleButton("##toggle", size))
             {
                 value = !value;
                 changed = true;
             }
-
             bool hovered = ImGui.IsItemHovered();
-            Vector4 track = value ? OnColor : OffColor;
+
+            // حركة ناعمة نحو الهدف؛ أول إطار يبدأ مباشرة من الحالة الحالية دون حركة
+            float target = value ? 1f : 0f;
+            if (!_initialized)
+            {
+                _t = target;
+                _initialized = true;
+            }
+            else
+            {
+                float step = ImGui.GetIO().DeltaTime * AnimSpeed;
+                if (_t < target) _t = MathF.Min(target, _t + step);
+                else if (_t > target) _t = MathF.Max(target, _t - step);
+            }
+
+            float r = size.Y * 0.5f;
+            Vector2 max = new(pos.X + size.X, pos.Y + size.Y);
+
+            // توهّج أخضر خفيف يظهر تدريجياً مع التشغيل
+            if (_t > 0.02f)
+                drawList.AddRectFilled(new Vector2(pos.X - 2f, pos.Y - 2f), new Vector2(max.X + 2f, max.Y + 2f),
+                    UiTheme.WithAlpha(UiTheme.On, (int)(60f * _t)), r + 2f);
+
+            uint track = UiTheme.Mix(UiTheme.Off, UiTheme.On, _t);
             if (hovered)
-                track = new Vector4(track.X + 0.08f, track.Y + 0.08f, track.Z + 0.08f, 1f);
+                track = UiTheme.Mix(track, UiTheme.White, 0.16f);
+            drawList.AddRectFilled(pos, max, track, r);
 
-            var draw = ImGui.GetWindowDrawList();
-            float radius = height * 0.5f;
-            draw.AddRectFilled(pos, new Vector2(pos.X + width, pos.Y + height),
-                ImGui.GetColorU32(track), radius);
+            // المقبض: ظل صغير ثم دائرة بيضاء واضحة
+            float left = pos.X + r, right = pos.X + size.X - r;
+            var center = new Vector2(left + (right - left) * _t, pos.Y + r);
+            drawList.AddCircleFilled(new Vector2(center.X, center.Y + 1.2f), r - 3f, UiTheme.WithAlpha(UiTheme.Black, 70), 24);
+            drawList.AddCircleFilled(center, r - 3f, UiTheme.Knob, 24);
 
-            float knobX = value ? pos.X + width - radius : pos.X + radius;
-            draw.AddCircleFilled(new Vector2(knobX, pos.Y + radius), radius - 2f, ImGui.GetColorU32(Knob));
-
-            ImGui.SameLine();
-            ImGui.AlignTextToFramePadding();
-            ImGui.TextUnformatted(value ? $"{label}  ON" : $"{label}  OFF");
-
-            ImGui.PopID();
             return changed;
         }
     }

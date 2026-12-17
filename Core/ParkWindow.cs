@@ -1,7 +1,6 @@
 
-
 using Animated_Park_Project.Objects;
-using Animated_Park_Project.UI;
+//using Animated_Park_Project.UI;
 using Animated_Park_Project.Audio;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -25,6 +24,7 @@ namespace Animated_Park_Project.Core
         private FerrisWheel? _ferrisWheel;
         private FestivalLights? _festivalLights;
         private Fireworks? _fireworks;
+        private SkyWelcomeMessage? _skyWelcomeMessage;
 
         private Background? _background;
         private Clouds? _clouds;
@@ -79,12 +79,17 @@ namespace Animated_Park_Project.Core
             _balloons = new Balloons();
             _carousel = new Carousel();
             _fireworks = new Fireworks();
+            _skyWelcomeMessage = new SkyWelcomeMessage
+            {
+                ReplayOnNextBurst = true
+            };
 
             // Initialize ImGui
             _imgui = new ImGuiController();
 
             // Initialize audio system
             _audio = new AudioManager();
+            _audio.SetMuted(_panel.AudioMuted);
 
             // Play background music
             string soundsDir = Path.Combine(
@@ -97,7 +102,7 @@ namespace Animated_Park_Project.Core
 
             _audio.PlayBackgroundMusic(musicPath);
 
-            // Play fireworks sound when a burst starts at night
+            // Play fireworks sound and trigger sky welcome message when a burst starts at night
             _fireworks.BurstStarted += () =>
             {
                 if (_panel.IsNight)
@@ -107,6 +112,7 @@ namespace Animated_Park_Project.Core
                         "fireworks.wav");
 
                     _audio?.PlayFireworksSound(fireworksPath);
+                    _skyWelcomeMessage?.Trigger();
                 }
             };
 
@@ -162,11 +168,15 @@ namespace Animated_Park_Project.Core
 
                 // Show / Hide control panel
                 if (KeyboardState.IsKeyPressed(Keys.F1))
-                    _panel.IsVisible = !_panel.IsVisible;
+                    _panel.Visible = !_panel.Visible;
 
                 // Toggle Day / Night
                 if (KeyboardState.IsKeyPressed(Keys.D))
                     _panel.IsNight = !_panel.IsNight;
+
+                // Mute / Unmute audio
+                if (KeyboardState.IsKeyPressed(Keys.M))
+                    _panel.AudioMuted = !_panel.AudioMuted;
             }
 
             // Reset animations request from dashboard
@@ -184,6 +194,9 @@ namespace Animated_Park_Project.Core
                 ResetAnimations();
                 _panel.RestoreAllDefaults();
             }
+
+            // Apply mute state from the panel (no-op when unchanged)
+            _audio?.SetMuted(_panel.AudioMuted);
 
             float dt = (float)args.Time;
 
@@ -206,8 +219,9 @@ namespace Animated_Park_Project.Core
             _carousel?.Update(
                 Step(dt, _panel.PlayCarousel, _panel.SpeedCarousel));
 
-            _fireworks?.Update(
-                Step(dt, _panel.PlayFireworks, _panel.SpeedFireworks));
+            float fireworksStep = Step(dt, _panel.PlayFireworks, _panel.SpeedFireworks);
+            _fireworks?.Update(fireworksStep);
+            _skyWelcomeMessage?.Update(fireworksStep);
         }
 
         private float Step(float dt, bool play, float speed)
@@ -224,6 +238,7 @@ namespace Animated_Park_Project.Core
             _balloons?.Reset();
             _clouds?.Reset();
             _carousel?.Reset();
+            _skyWelcomeMessage?.Reset();
 
             _panel.RestoreAnimationDefaults();
         }
@@ -262,7 +277,7 @@ namespace Animated_Park_Project.Core
             if (_panel.ShowWheel)
                 _ferrisWheel?.DrawStructure(shader);
 
-            // Festival lights
+            // Festival lights (Ferris wheel)
             if (night && _panel.ShowLights)
                 _festivalLights?.Draw(shader);
 
@@ -277,13 +292,21 @@ namespace Animated_Park_Project.Core
             if (_panel.ShowBalloons)
                 _balloons?.Draw(shader);
 
-            // Carousel
+            // Carousel and its festival lights
             if (_panel.ShowCarousel)
+            {
                 _carousel?.Draw(shader);
 
-            // Fireworks
+                if (night && _panel.ShowLights)
+                    _festivalLights?.DrawCarouselLights(shader);
+            }
+
+            // Fireworks and golden sky message
             if (night && _panel.ShowFireworks)
+            {
                 _fireworks?.Draw(shader);
+                _skyWelcomeMessage?.Draw(shader);
+            }
 
             // 3. Render ImGui over the scene
             _imgui?.Render(ClientSize.X, ClientSize.Y);
@@ -304,7 +327,7 @@ namespace Animated_Park_Project.Core
         {
             int availableWidth = Math.Max(
                 1,
-                ClientSize.X - (int)_panel.ReservedWidth);
+                ClientSize.X - (int)_panel.CurrentWidth);
 
             int availableHeight = Math.Max(
                 1,
@@ -340,6 +363,9 @@ namespace Animated_Park_Project.Core
             _audio = null;
 
             // Release scene resources
+            _skyWelcomeMessage?.Dispose();
+            _skyWelcomeMessage = null;
+
             _fireworks?.Dispose();
             _fireworks = null;
 

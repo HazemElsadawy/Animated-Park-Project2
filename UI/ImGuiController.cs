@@ -6,7 +6,7 @@ using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using Vector2 = System.Numerics.Vector2;
 
-namespace Animated_Park_Project.UI
+namespace Animated_Park_Project.Core
 {
     /// <summary>
     /// ربط ImGui.NET بـ OpenTK (OpenGL 3.3). طبقة واجهة منفصلة تماماً عن المشهد:
@@ -36,11 +36,70 @@ namespace Animated_Park_Project.UI
             ImGuiIOPtr io = ImGui.GetIO();
             io.BackendFlags |= ImGuiBackendFlags.RendererHasVtxOffset;
             io.ConfigFlags |= ImGuiConfigFlags.NavEnableKeyboard;
-            // .IniFilename = null; 
+            // ملاحظة: لا نلمس io.IniFilename (خاصية غير قابلة للإسناد في ImGui.NET)؛
+            // نافذة اللوحة تستخدم NoSavedSettings فلا يُحفظ موضعها أو حجمها.
 
-            io.Fonts.AddFontDefault();
+            LoadFonts(io);
             CreateDeviceResources();
-            ImGui.StyleColorsDark();
+            ApplyTheme();
+        }
+
+        /// <summary>خط الواجهة العادي (أول خط يُضاف يصبح الافتراضي).</summary>
+        public ImFontPtr BodyFont { get; private set; }
+        public ImFontPtr BoldFont { get; private set; }
+        public ImFontPtr TitleFont { get; private set; }
+        public ImFontPtr ButtonFont { get; private set; }
+
+        private static string? FindFont(params string[] candidates)
+        {
+            foreach (string path in candidates)
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                    return path;
+            }
+            return null;
+        }
+
+        // يحاول تحميل خط نظام حديث (Segoe UI / DejaVu / Arial). إن لم يوجد يبقى الخط الافتراضي لـ ImGui.
+        // يجب أن يتم قبل بناء نسيج الخط في CreateDeviceResources.
+        private void LoadFonts(ImGuiIOPtr io)
+        {
+            string winFonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+
+            string? regular = FindFont(
+                Path.Combine(winFonts, "segoeui.ttf"),
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/System/Library/Fonts/Supplemental/Arial.ttf");
+            string? bold = FindFont(
+                Path.Combine(winFonts, "segoeuib.ttf"),
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                "/System/Library/Fonts/Supplemental/Arial Bold.ttf");
+
+            if (regular == null)
+            {
+                // لا خطوط نظام: نستخدم خط ImGui الافتراضي (الأحجام الأكبر تُرسم بتكبير الخط الافتراضي)
+                BodyFont = io.Fonts.AddFontDefault();
+                BoldFont = BodyFont;
+                TitleFont = BodyFont;
+                ButtonFont = BodyFont;
+                UiTheme.HasFonts = false;
+            }
+            else
+            {
+                // الأحجام مطابقة لثوابت UiTheme حتى يُرسم النص بحجمه الأصلي دون تمويه
+                BodyFont = io.Fonts.AddFontFromFileTTF(regular, UiTheme.BodySize);
+                BoldFont = bold != null ? io.Fonts.AddFontFromFileTTF(bold, UiTheme.HeaderSize) : BodyFont;
+                TitleFont = bold != null ? io.Fonts.AddFontFromFileTTF(bold, UiTheme.TitleSize) : BodyFont;
+                ButtonFont = bold != null ? io.Fonts.AddFontFromFileTTF(bold, UiTheme.ButtonSize) : BodyFont;
+                UiTheme.HasFonts = true;
+            }
+
+            UiTheme.Body = BodyFont;
+            UiTheme.Header = BoldFont;
+            UiTheme.Title = TitleFont;
+            UiTheme.ButtonFont = ButtonFont;
         }
 
         private void CreateDeviceResources()
@@ -115,6 +174,61 @@ void main()
             GL.BindTexture(TextureTarget.Texture2D, 0);
             io.Fonts.SetTexID((IntPtr)_fontTexture);
             io.Fonts.ClearTexData();
+        }
+
+        /// <summary>
+        /// الثيم الداكن الموحد: ألوان، حشوات، تباعد، تدوير. يُطبّق مرة واحدة على ImGuiStyle العام
+        /// فلا تحتاج اللوحة إلى PushStyleColor/PushStyleVar في كل إطار.
+        /// </summary>
+        private static void ApplyTheme()
+        {
+            ImGui.StyleColorsDark();
+            ImGuiStylePtr s = ImGui.GetStyle();
+
+            s.WindowPadding = new Vector2(UiTheme.Pad, UiTheme.Pad);
+            s.FramePadding = new Vector2(10f, 6f);
+            s.ItemSpacing = new Vector2(10f, 10f);
+            s.ItemInnerSpacing = new Vector2(6f, 6f);
+            s.WindowBorderSize = 0f;
+            s.ChildBorderSize = 0f;
+            s.FrameBorderSize = 0f;
+            s.WindowRounding = 0f;
+            s.ChildRounding = UiTheme.CardRound;
+            s.FrameRounding = 8f;
+            s.PopupRounding = 8f;
+            s.GrabRounding = 8f;
+            s.ScrollbarSize = 10f;
+            s.ScrollbarRounding = 5f;
+
+            SetColor(s, ImGuiCol.WindowBg, UiTheme.Bg);
+            SetColor(s, ImGuiCol.ChildBg, UiTheme.Card);
+            SetColor(s, ImGuiCol.PopupBg, UiTheme.Card);
+            SetColor(s, ImGuiCol.Border, UiTheme.CardBorder);
+            SetColor(s, ImGuiCol.Text, UiTheme.Text);
+            SetColor(s, ImGuiCol.TextDisabled, UiTheme.TextDim);
+            SetColor(s, ImGuiCol.FrameBg, UiTheme.Row);
+            SetColor(s, ImGuiCol.FrameBgHovered, UiTheme.RowBorder);
+            SetColor(s, ImGuiCol.FrameBgActive, UiTheme.RowBorderHover);
+            SetColor(s, ImGuiCol.Button, UiTheme.Off);
+            SetColor(s, ImGuiCol.ButtonHovered, UiTheme.Mix(UiTheme.Off, UiTheme.White, 0.14f));
+            SetColor(s, ImGuiCol.ButtonActive, UiTheme.Accent);
+            SetColor(s, ImGuiCol.SliderGrab, UiTheme.Accent);
+            SetColor(s, ImGuiCol.SliderGrabActive, UiTheme.AccentLight);
+            SetColor(s, ImGuiCol.CheckMark, UiTheme.On);
+            SetColor(s, ImGuiCol.Separator, UiTheme.Separator);
+            SetColor(s, ImGuiCol.ScrollbarBg, 0u);
+            SetColor(s, ImGuiCol.ScrollbarGrab, UiTheme.RowBorder);
+            SetColor(s, ImGuiCol.ScrollbarGrabHovered, UiTheme.RowBorderHover);
+            SetColor(s, ImGuiCol.ScrollbarGrabActive, UiTheme.Accent);
+        }
+
+        private static void SetColor(ImGuiStylePtr style, ImGuiCol slot, uint abgr)
+        {
+            style.Colors[(int)slot] = new System.Numerics.Vector4(
+                (abgr & 0xFF) / 255f,
+                ((abgr >> 8) & 0xFF) / 255f,
+                ((abgr >> 16) & 0xFF) / 255f,
+                ((abgr >> 24) & 0xFF) / 255f);
         }
 
         private static int Compile(ShaderType type, string source)
@@ -250,8 +364,104 @@ void main()
             GL.DeleteBuffer(_ebo);
             GL.DeleteTexture(_fontTexture);
             GL.DeleteProgram(_program);
+            UiTheme.HasFonts = false;
             ImGui.DestroyContext();
             _disposed = true;
         }
+    }
+}
+
+namespace Animated_Park_Project.Core
+{
+    /// <summary>
+    /// مصدر واحد للألوان والقياسات والخطوط لكل مكوّنات الواجهة (ControlPanel / Button / Slider / ToggleSwitch).
+    /// الألوان بصيغة ImGui الرقمية (ABGR) لتُمرَّر مباشرة إلى ImDrawList.
+    /// </summary>
+    public static class UiTheme
+    {
+        // ---- أحجام الخطوط (بالبكسل) — الخطوط تُحمَّل بهذه الأحجام في ImGuiController
+        public const float BodySize = 17f;
+        public const float HeaderSize = 19f;
+        public const float TitleSize = 24f;
+        public const float ButtonSize = 20f;
+
+        public static ImFontPtr Body, Header, Title, ButtonFont;
+        public static bool HasFonts;
+
+        // ---- قياسات
+        public const float MinPanelWidth = 360f;
+        public const float MaxPanelWidth = 460f;
+        public const float Pad = 16f;
+        public const float CardRound = 14f;
+        public const float RowRound = 10f;
+        public const float GlobalRowH = 52f;
+        public const float AnimCardWideH = 64f;      // slider في نفس السطر (كما في المرجع)
+        public const float AnimCardCompactH = 88f;   // slider أسفل الاسم عندما يضيق العرض
+        public const float Gap = 8f;
+        public const float Inner = 14f;
+        public const float ToggleW = 46f, ToggleH = 26f;
+        public const float MiniToggleW = 38f, MiniToggleH = 22f;
+
+        public static uint Rgba(int r, int g, int b, int a = 255) =>
+            unchecked((uint)((a << 24) | (b << 16) | (g << 8) | r));
+
+        /// <summary>مزج لوني خطي بين لونين (t = 0..1).</summary>
+        public static uint Mix(uint from, uint to, float t)
+        {
+            static int Ch(uint c, int shift) => (int)((c >> shift) & 0xFF);
+            int r = (int)(Ch(from, 0) + (Ch(to, 0) - Ch(from, 0)) * t);
+            int g = (int)(Ch(from, 8) + (Ch(to, 8) - Ch(from, 8)) * t);
+            int b = (int)(Ch(from, 16) + (Ch(to, 16) - Ch(from, 16)) * t);
+            return Rgba(r, g, b, Ch(from, 24));
+        }
+
+        /// <summary>نفس اللون بشفافية مختلفة (0..255).</summary>
+        public static uint WithAlpha(uint c, int alpha) => (c & 0x00FFFFFFu) | ((uint)alpha << 24);
+
+        /// <summary>ارتفاع السطر الفعلي للخط: الحجم المطلوب إن كانت الخطوط محمّلة وإلا حجم الخط الافتراضي.</summary>
+        public static float FontPx(float size) => HasFonts ? size : ImGui.GetFontSize();
+
+        public static float TextWidth(ImFontPtr font, string text)
+        {
+            if (!HasFonts)
+                return ImGui.CalcTextSize(text).X;
+            ImGui.PushFont(font);
+            float w = ImGui.CalcTextSize(text).X;
+            ImGui.PopFont();
+            return w;
+        }
+
+        public static void DrawText(ImDrawListPtr dl, ImFontPtr font, float size, Vector2 pos, uint col, string text)
+        {
+            if (HasFonts)
+                dl.AddText(font, size, pos, col, text);
+            else
+                dl.AddText(pos, col, text);
+        }
+
+        // ---- ألوان (هوية المرجع: كحلي داكن + أزرق + أخضر)
+        public static readonly uint Bg = Rgba(12, 17, 29);
+        public static readonly uint Card = Rgba(19, 27, 43);
+        public static readonly uint CardBorder = Rgba(40, 56, 86);
+        public static readonly uint SubCard = Rgba(15, 22, 36);
+        public static readonly uint Row = Rgba(16, 23, 37);
+        public static readonly uint RowBorder = Rgba(42, 58, 88);
+        public static readonly uint RowBorderHover = Rgba(80, 112, 168);
+        public static readonly uint Separator = Rgba(36, 50, 76);
+        public static readonly uint IconTile = Rgba(11, 16, 27);
+
+        public static readonly uint Text = Rgba(241, 245, 251);
+        public static readonly uint TextDim = Rgba(160, 174, 197);
+
+        public static readonly uint Accent = Rgba(30, 144, 255);
+        public static readonly uint AccentLight = Rgba(92, 176, 255);
+        public static readonly uint ButtonBlue = Rgba(16, 122, 228);
+        public static readonly uint ButtonRed = Rgba(238, 66, 72);
+        public static readonly uint On = Rgba(34, 204, 96);
+        public static readonly uint Off = Rgba(62, 72, 92);
+        public static readonly uint Knob = Rgba(255, 255, 255);
+        public static readonly uint Track = Rgba(40, 53, 78);
+        public static readonly uint White = Rgba(255, 255, 255);
+        public static readonly uint Black = Rgba(0, 0, 0);
     }
 }

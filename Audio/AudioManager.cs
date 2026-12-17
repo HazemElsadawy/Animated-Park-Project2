@@ -1,4 +1,5 @@
 ﻿
+
 using System;
 using System.IO;
 using NAudio.Wave;
@@ -13,7 +14,21 @@ namespace Animated_Park_Project.Audio
         private WaveOutEvent? _fireworksOutput;
         private AudioFileReader? _fireworksReader;
 
+        private bool _muted;
         private bool _disposed;
+
+        public bool IsMuted => _muted;
+
+        /// <summary>كتم/إلغاء كتم الموسيقى والمؤثرات. آمن للاستدعاء كل إطار (لا يفعل شيئاً إن لم تتغير الحالة).</summary>
+        public void SetMuted(bool muted)
+        {
+            if (_muted == muted) return;
+            _muted = muted;
+
+            float volume = muted ? 0f : 1f;
+            if (_musicReader != null) _musicReader.Volume = volume;
+            if (_fireworksReader != null) _fireworksReader.Volume = volume;
+        }
 
         public void PlayBackgroundMusic(string filePath)
         {
@@ -22,7 +37,7 @@ namespace Animated_Park_Project.Audio
 
             StopBackgroundMusic();
 
-            _musicReader = new AudioFileReader(filePath);
+            _musicReader = new AudioFileReader(filePath) { Volume = _muted ? 0f : 1f };
             _musicOutput = new WaveOutEvent();
 
             _musicOutput.Init(_musicReader);
@@ -42,6 +57,9 @@ namespace Animated_Park_Project.Audio
 
         public void PlayFireworksSound(string filePath)
         {
+            // أثناء الكتم لا نشغّل المؤثر أصلاً
+            if (_muted) return;
+
             if (!File.Exists(filePath))
                 throw new FileNotFoundException("Fireworks sound not found.", filePath);
 

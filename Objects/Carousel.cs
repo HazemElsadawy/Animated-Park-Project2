@@ -1,4 +1,5 @@
 ﻿
+
 using Animated_Park_Project.Core;
 using OpenTK.Mathematics;
 
@@ -136,7 +137,7 @@ namespace Animated_Park_Project.Objects
                 float depth = MathF.Sin(angle); // موجب = في الخلف
                 if ((depth > 0f) != back) continue;
 
-                float x = ParkLayout.CarouselX+ OrbitX * MathF.Cos(angle);
+                float x = ParkLayout.CarouselX + OrbitX * MathF.Cos(angle);
                 float y = HorseY + OrbitY * depth + 8f * MathF.Sin(_time * 3f + i * MathHelper.Pi);
                 float scale = 1f - 0.15f * depth;
 

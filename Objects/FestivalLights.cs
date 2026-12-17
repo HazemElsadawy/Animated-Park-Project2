@@ -1,5 +1,5 @@
 ﻿
-
+using System;
 using Animated_Park_Project.Core;
 using OpenTK.Mathematics;
 
@@ -12,6 +12,12 @@ namespace Animated_Park_Project.Objects
         private const float CenterX = FerrisWheel.CenterX;
         private const float CenterY = FerrisWheel.CenterY;
         private const float LightRadius = FerrisWheel.WheelRadius - 4f;
+
+        // أنوار الكاروسيل مكان النقاط الصفراء على حافة السقف (RoofBottom = 240f, Y = RoofBottom + 9f)
+        private const int CarouselBulbCount = 9;
+        private const float CarouselLightStartX = -80f;
+        private const float CarouselLightStepX = 20f;
+        private const float CarouselLightY = 249f;
 
         private readonly Mesh[] _bulbs;
         private float _time;
@@ -51,6 +57,7 @@ namespace Animated_Park_Project.Objects
 
         public void Draw(ShaderProgram shader)
         {
+            // أنوار عجلة الدوار
             for (int i = 0; i < BulbCount; i++)
             {
                 float angle = MathHelper.TwoPi * i / BulbCount;
@@ -58,18 +65,35 @@ namespace Animated_Park_Project.Objects
                 float x = CenterX + LightRadius * MathF.Cos(angle);
                 float y = CenterY + LightRadius * MathF.Sin(angle);
 
-                // كل لمبة تومض في توقيت مختلف
-                float pulse = 0.65f + 0.55f *
-                    (0.5f + 0.5f * MathF.Sin(_time * 4f + i * 0.8f));
-
-                Matrix4 model =
-                    Matrix4.CreateScale(pulse, pulse, 1f) *
-                    Matrix4.CreateTranslation(x, y, 0f);
-
-                shader.SetMatrix4("uModel", model);
-
-                _bulbs[i % Colors.Length].Draw();
+                DrawBulb(shader, x, y, i);
             }
+        }
+
+        public void DrawCarouselLights(ShaderProgram shader)
+        {
+            // أنوار الكاروسيل مكان النقاط الصفراء على حافة السقف
+            for (int i = 0; i < CarouselBulbCount; i++)
+            {
+                float x = ParkLayout.CarouselX + CarouselLightStartX + i * CarouselLightStepX;
+                float y = CarouselLightY;
+
+                DrawBulb(shader, x, y, i + BulbCount);
+            }
+        }
+
+        private void DrawBulb(ShaderProgram shader, float x, float y, int phaseIndex)
+        {
+            // كل لمبة تومض في توقيت مختلف
+            float pulse = 0.65f + 0.55f *
+                (0.5f + 0.5f * MathF.Sin(_time * 4f + phaseIndex * 0.8f));
+
+            Matrix4 model =
+                Matrix4.CreateScale(pulse, pulse, 1f) *
+                Matrix4.CreateTranslation(x, y, 0f);
+
+            shader.SetMatrix4("uModel", model);
+
+            _bulbs[phaseIndex % Colors.Length].Draw();
         }
 
         public void Dispose()
