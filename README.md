@@ -1,36 +1,41 @@
 
 <div align="center">
- 
-<!-- Place the showcase banner at: ./assets/readme-banner.png -->
-<img src="./assets/readme-banner.png" alt="Animated Park Project — C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui" width="100%" />
- 
+
+<table>
+  <tr>
+    <td align="center" style="padding: 10px; border: 2px solid #00C2FF; border-radius: 12px; background-color: #0d1117;">
+      <img src="./Project.PNG" alt="Animated Park Project — C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui" width="100%" />
+    </td>
+  </tr>
+</table>
+
 <br />
- 
+
 # 🎡 Animated Park Project
- 
+
 **A small animated amusement park scene built with C#, .NET 8, OpenTK, and OpenGL 3.3.**
 The application opens a resizable desktop window with a 2D park scene and an ImGui control panel.
- 
+
 <br />
- 
+
 ![C#](https://img.shields.io/badge/C%23-512BD4?style=for-the-badge&logo=csharp&logoColor=white)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![OpenTK](https://img.shields.io/badge/OpenTK-4.8.2-00C2FF?style=for-the-badge)
 ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-5586A4?style=for-the-badge&logo=opengl&logoColor=white)
 ![ImGui](https://img.shields.io/badge/ImGui.NET-1.91.6.1-F7B500?style=for-the-badge)
- 
+
 <br />
- 
+
 [✨ Features](#-features) · [📋 Requirements](#-requirements) · [🚀 Build & Run](#-build-and-run) · [🎮 Controls](#-controls) · [🗂️ Layout](#️-project-layout) · [📦 Dependencies](#-dependencies) · [📚 Docs](#-further-documentation) · [👥 Team](#-project-team)
- 
+
 </div>
- 
+
 ---
- 
+
 ## 📸 At a Glance
- 
+
 <div align="center">
- 
+
 <table>
   <tr>
     <td align="center"><sub>WINDOW</sub><br /><b><code>1000 × 600</code></b></td>
@@ -39,16 +44,16 @@ The application opens a resizable desktop window with a 2D park scene and an ImG
     <td align="center"><sub>GRAPHICS API</sub><br /><b><code>OpenGL 3.3</code></b></td>
   </tr>
 </table>
- 
+
 </div>
- 
+
 > [!NOTE]
 > The park lives in an **800 × 600 logical coordinate space**, rendered inside a **1000 × 600** window created by `Program.cs`. The scene keeps a **4:3 viewport** no matter how the window is resized.
- 
+
 ---
- 
+
 ## ✨ Features
- 
+
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -81,40 +86,40 @@ The application opens a resizable desktop window with a 2D park scene and an ImG
     </td>
   </tr>
 </table>
- 
+
 ---
- 
+
 ## 📋 Requirements
- 
+
 - **.NET 8 SDK**
 - A graphics driver that supports **OpenGL 3.3**
- 
+
 ---
- 
+
 ## 🚀 Build and run
- 
+
 Run these commands from the repository root:
- 
+
 ```sh
 dotnet restore GraphicsScene.csproj
 dotnet run --project GraphicsScene.csproj
 ```
- 
+
 To build without launching the application:
- 
+
 ```sh
 dotnet build GraphicsScene.csproj
 ```
- 
+
 > [!NOTE]
 > The project file copies the contents of `Shaders/` beside the built application. `Program.cs` creates a 1000 × 600 window; the park itself uses an 800 × 600 logical coordinate space.
- 
+
 ---
- 
+
 ## 🎮 Controls
- 
+
 ### ⌨️ Keyboard shortcuts
- 
+
 | Input | Action |
 |---|---|
 | <kbd>Space</kbd> | Pause or resume the Ferris wheel |
@@ -124,9 +129,9 @@ dotnet build GraphicsScene.csproj
 | <kbd>D</kbd> | Toggle day/night mode |
 | <kbd>F1</kbd> | Hide or show the control panel |
 | <kbd>Esc</kbd> | Close the application |
- 
+
 ### 🎛️ ImGui control panel
- 
+
 | Control | What it does |
 |---|---|
 | ⏯️ Play/pause switches | Start or stop each animated element |
@@ -134,14 +139,14 @@ dotnet build GraphicsScene.csproj
 | 👁️ Visibility switches | Show or hide scene elements |
 | ⏸️ Global pause | Pause every animation at once |
 | 🔄 Reset buttons | Reset animations or everything |
- 
+
 > [!TIP]
 > Press <kbd>F1</kbd> to hide or show the control panel, and <kbd>D</kbd> to switch to night mode and see the festival lights and fireworks.
- 
+
 ---
- 
+
 ## 🗂️ Project layout
- 
+
 ```text
 GraphicsScene.csproj
 Program.cs
@@ -151,7 +156,7 @@ Program.cs
 ├── UI/
 └── Docs/
 ```
- 
+
 | Path | Responsibility |
 |---|---|
 | `Core/` | Window lifecycle and OpenGL shader handling |
@@ -160,18 +165,18 @@ Program.cs
 | `UI/` | ImGui controller and reusable control widgets |
 | `Docs/` | Architecture and team setup notes |
 | `Program.cs` | Application entry point and window configuration |
- 
+
 ### 🧩 Architecture and data flow
- 
+
 Scene objects build their geometry as meshes and draw through the shared shader. `ParkWindow` owns scene setup, animation updates, draw order, and resource cleanup. The UI stores control state, which `ParkWindow` applies to the scene.
- 
+
 ```mermaid
 flowchart LR
     UI["🎛️ UI (ImGui)"] --> CS["Control State"]
     CS -->|applied by| PW["🪟 ParkWindow"]
     PW -->|setup · updates · draw order · cleanup| SO["🎡 Scene Objects (Meshes)"]
     SO -->|draw through| SH["🖍️ Shared OpenGL Shaders"]
- 
+
     classDef ui fill:#1b2a38,stroke:#00c2ff,color:#e6f4ff;
     classDef core fill:#1b2a38,stroke:#f7b500,color:#fff6dd;
     classDef gpu fill:#1b2a38,stroke:#7cff6b,color:#eaffe6;
@@ -179,28 +184,28 @@ flowchart LR
     class PW core;
     class SO,SH gpu;
 ```
- 
+
 ---
- 
+
 ## 📦 Dependencies
- 
+
 - [OpenTK 4.8.2](https://www.nuget.org/packages/OpenTK/4.8.2) for the window and OpenGL bindings
 - [ImGui.NET 1.91.6.1](https://www.nuget.org/packages/ImGui.NET/1.91.6.1) for the control panel
- 
+
 ---
- 
+
 ## 📚 Further documentation
- 
+
 - [Architecture notes](Docs/ARCHITECTURE.md)
 - [Team setup guide](Docs/TEAM_SETUP.md)
 - [License](LICENSE.txt)
- 
+
 ---
- 
+
 ## 👥 Project Team
- 
+
 <div align="center">
- 
+
 <table>
   <tr>
     <td align="center" colspan="5">
@@ -218,14 +223,13 @@ flowchart LR
     <td align="center" width="20%"><br /><b>Ziad Assem</b><br /><sub>Team Member</sub><br /><br /></td>
   </tr>
 </table>
- 
+
 </div>
- 
+
 ---
- 
+
 <div align="center">
- 
+
 <sub>Built with C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui — see <a href="LICENSE.txt">LICENSE.txt</a></sub>
- 
+
 </div>
- 
