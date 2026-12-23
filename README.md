@@ -26,14 +26,14 @@ The application opens a resizable desktop window with a 2D park scene and an ImG
 
 <br />
 
-[![Features](https://img.shields.io/badge/Features-1b2a38?style=for-the-badge&logo=sparkles&logoColor=00C2FF)](#--features)
-[![Requirements](https://img.shields.io/badge/Requirements-1b2a38?style=for-the-badge&logo=checkmarx&logoColor=7cff6b)](#--requirements)
-[![Build & Run](https://img.shields.io/badge/Build%20%26%20Run-1b2a38?style=for-the-badge&logo=rocket&logoColor=f7b500)](#--build-and-run)
-[![Controls](https://img.shields.io/badge/Controls-1b2a38?style=for-the-badge&logo=gamepad&logoColor=00C2FF)](#--controls)
-[![Layout](https://img.shields.io/badge/Layout-1b2a38?style=for-the-badge&logo=folder&logoColor=f7b500)](#--project-layout)
-[![Dependencies](https://img.shields.io/badge/Dependencies-1b2a38?style=for-the-badge&logo=nuget&logoColor=00C2FF)](#--dependencies)
-[![Docs](https://img.shields.io/badge/Docs-1b2a38?style=for-the-badge&logo=readthedocs&logoColor=7cff6b)](#--further-documentation)
-[![Team](https://img.shields.io/badge/Team-1b2a38?style=for-the-badge&logo=githubsponsors&logoColor=f7b500)](#--project-team)
+[![Features](https://img.shields.io/badge/Features-1b2a38?style=for-the-badge&logo=sparkles&logoColor=00C2FF)](#features)
+[![Requirements](https://img.shields.io/badge/Requirements-1b2a38?style=for-the-badge&logo=checkmarx&logoColor=7cff6b)](#requirements)
+[![Build & Run](https://img.shields.io/badge/Build%20%26%20Run-1b2a38?style=for-the-badge&logo=rocket&logoColor=f7b500)](#build-and-run)
+[![Controls](https://img.shields.io/badge/Controls-1b2a38?style=for-the-badge&logo=gamepad&logoColor=00C2FF)](#controls)
+[![Layout](https://img.shields.io/badge/Layout-1b2a38?style=for-the-badge&logo=folder&logoColor=f7b500)](#project-layout)
+[![Dependencies](https://img.shields.io/badge/Dependencies-1b2a38?style=for-the-badge&logo=nuget&logoColor=00C2FF)](#dependencies)
+[![Docs](https://img.shields.io/badge/Docs-1b2a38?style=for-the-badge&logo=readthedocs&logoColor=7cff6b)](#further-documentation)
+[![Team](https://img.shields.io/badge/Team-1b2a38?style=for-the-badge&logo=githubsponsors&logoColor=f7b500)](#project-team)
 
 </div>
 
@@ -217,3 +217,26 @@ flowchart LR
   <tr>
     <td align="center" colspan="5">
       <br />
+      <h3>👑 Hazem Mohamed</h3>
+      <b>Team Leader</b>
+      <br /><br />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%"><br /><b>Rania Salah</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Mohamed Hany</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Abdel Rahman Shafey</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Othman Mohamed</b><br /><sub>Team Member</sub><br /><br /></td>
+    <td align="center" width="20%"><br /><b>Ziad Assem</b><br /><sub>Team Member</sub><br /><br /></td>
+  </tr>
+</table>
+
+</div>
+
+---
+
+<div align="center">
+
+<sub>Built with C# • .NET 8 • OpenTK • OpenGL 3.3 • ImGui — see <a href="LICENSE.txt">LICENSE.txt</a></sub>
+
+</div>
