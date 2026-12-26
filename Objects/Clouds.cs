@@ -32,7 +32,7 @@ namespace Animated_Park_Project.Objects
 
         private static Mesh Create(Color4 color)
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddCircle(new Vector2(-30f, 0f), 18f, color, 32);
             geometry.AddCircle(new Vector2(-4f, 8f), 27f, color, 32);
             geometry.AddCircle(new Vector2(27f, 3f), 21f, color, 32);

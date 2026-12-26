@@ -24,7 +24,7 @@ namespace Animated_Park_Project.Objects
 
         private static Mesh Create(Color4 horizon, Color4 zenith, Color4 grass, Color4 grassEdge)
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             float top = ParkLayout.GroundTop;
 
             geometry.AddGradientRectangle(new Vector2(0f, top),

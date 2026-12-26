@@ -34,7 +34,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreatePlatform()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddRoundedRectangle(new Vector2(FerrisWheel.CenterX, PlatformY),
                 PlatformWidth, 20f, 6f, FrameColor);
             geometry.AddRectangle(new Vector2(FerrisWheel.CenterX, PlatformY + 8f),
@@ -56,7 +56,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateSupports()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
 
             for (int side = -1; side <= 1; side += 2)
             {

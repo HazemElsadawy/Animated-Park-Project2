@@ -37,7 +37,7 @@ namespace Animated_Park_Project.Objects
 
             for (int i = 0; i < Colors.Length; i++)
             {
-                var geometry = new FerrisWheelGeometry();
+                var geometry = new GeometryBuilder();
 
                 geometry.AddCircle(
                     Vector2.Zero,
@@ -99,7 +99,7 @@ namespace Animated_Park_Project.Objects
         public void Dispose()
         {
             if (_disposed) return;
-
+         
             foreach (Mesh bulb in _bulbs)
                 bulb.Dispose();
 

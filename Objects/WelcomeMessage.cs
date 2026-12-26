@@ -211,7 +211,7 @@ namespace Animated_Park_Project.Objects
         private Mesh BuildMesh(int level)
         {
             float a = level / (float)AlphaLevels;
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
 
             // 1) Soft glow: two wide, very transparent layers.
             AddPadded(geometry, Glow, 0.07f * a, Cell * 1.8f);
@@ -230,7 +230,7 @@ namespace Animated_Park_Project.Objects
             return new Mesh(geometry.ToShapeData());
         }
 
-        private void AddPadded(FerrisWheelGeometry geometry, Color4 baseColor, float alpha, float pad)
+        private void AddPadded(GeometryBuilder geometry, Color4 baseColor, float alpha, float pad)
         {
             var color = new Color4(baseColor.R, baseColor.G, baseColor.B, alpha);
             var padding = new Vector2(pad);

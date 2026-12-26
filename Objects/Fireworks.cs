@@ -52,7 +52,7 @@ namespace Animated_Park_Project.Objects
 
             for (int i = 0; i < Colors.Length; i++)
             {
-                var geometry = new FerrisWheelGeometry();
+                var geometry = new GeometryBuilder();
 
                 geometry.AddCircle(
                     Vector2.Zero,

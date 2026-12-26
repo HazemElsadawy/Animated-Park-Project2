@@ -10,9 +10,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace Animated_Park_Project.Core
 {
-    /// <summary>
-    /// Main rendering window for the Animated Park project.
-    /// </summary>
+
     public sealed class ParkWindow : GameWindow
     {
         // Logical world dimensions

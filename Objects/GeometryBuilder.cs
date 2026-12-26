@@ -5,7 +5,7 @@ using OpenTK.Mathematics;
 namespace Animated_Park_Project.Objects
 {
     /// <summary>Builds colored triangle meshes used by the Ferris wheel components.</summary>
-    internal sealed class FerrisWheelGeometry
+    internal sealed class GeometryBuilder
     {
         private readonly List<float> _vertices = new();
         private readonly List<uint> _indices = new();

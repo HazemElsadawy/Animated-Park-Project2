@@ -45,7 +45,7 @@ namespace Animated_Park_Project.Objects
         // المنصة والعمود الأوسط، بإحداثيات محلية: x = 0 هو محور الدوران
         private static ShapeData CreateBody()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             float ground = ParkLayout.GroundTop;
 
             geometry.AddRoundedRectangle(new Vector2(0f, ground), 184f, 16f, 6f, Gold);
@@ -59,7 +59,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateRoof()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             const int stripes = 6;
             Vector2 apex = new(0f, 316f);
 
@@ -83,7 +83,7 @@ namespace Animated_Park_Project.Objects
         // قضيب بطول 1، يتمدد بالـ Scaling حتى يصل من السقف إلى الحصان
         private static ShapeData CreatePole()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddRectangle(new Vector2(0f, 0.5f), 3f, 1f, Metal);
             return geometry.ToShapeData();
         }
@@ -91,7 +91,7 @@ namespace Animated_Park_Project.Objects
         // الحصان مرسوم حوالين (0,0) ووجهه ناحية اليمين
         private static ShapeData CreateHorse(Color4 coat)
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
 
             geometry.AddSegment(new Vector2(-11f, -4f), new Vector2(-15f, -18f), 4f, coat);
             geometry.AddSegment(new Vector2(-6f, -5f), new Vector2(-6f, -19f), 4f, coat);

@@ -83,7 +83,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateRing()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddRing(Vector2.Zero, FerrisWheel.WheelRadius - 8f,
                 FerrisWheel.WheelRadius, FrameColor, 96);
             return geometry.ToShapeData();
@@ -91,7 +91,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateSpokes()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             const float innerRadius = 38f;
             float outerRadius = FerrisWheel.WheelRadius - 10f;
 
@@ -107,7 +107,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateCabin()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddRoundedRectangle(Vector2.Zero, 58f, 60f, 11f, FrameColor);
             geometry.AddRoundedRectangle(Vector2.Zero, 52f, 54f, 8f, CabinRed);
             geometry.AddRoundedRectangle(new Vector2(0f, 12f), 44f, 30f, 6f, FrameColor);
@@ -120,7 +120,7 @@ namespace Animated_Park_Project.Objects
 
         private static ShapeData CreateHub()
         {
-            var geometry = new FerrisWheelGeometry();
+            var geometry = new GeometryBuilder();
             geometry.AddCircle(Vector2.Zero, 40f, FrameColor, 48);
             geometry.AddCircle(Vector2.Zero, 29f, CabinRed, 48);
             geometry.AddCircle(Vector2.Zero, 17f, LightGold, 40);
